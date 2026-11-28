@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Saudagar</title>
+<meta name="description" content="Saudagar is an offline trading game for Android — six Indian cities, one wallet, no day limit." />
+<style>
+	body {
+		background: #f2ecdc;
+		color: #241f15;
+		font-family: Georgia, "Times New Roman", serif;
+		min-height: 100vh;
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		text-align: center;
+		padding: 24px;
+		box-sizing: border-box;
+	}
+	h1 {
+		font-size: clamp(3rem, 10vw, 5.5rem);
+		font-weight: 700;
+		letter-spacing: 0.02em;
+		margin: 0;
+	}
+	.tagline {
+		color: #6b5f49;
+		font-style: italic;
+		font-size: 1.15rem;
+		margin: 14px 0 0;
+		max-width: 420px;
+		line-height: 1.5;
+	}
+	.cta {
+		display: inline-block;
+		margin-top: 40px;
+		padding: 14px 38px;
+		background: #241f15;
+		color: #f2ecdc;
+		font-size: 1.05rem;
+		text-decoration: none;
+		border-radius: 4px;
+		border: 2px solid #241f15;
+	}
+	.cta:hover {
+		background: #f2ecdc;
+		color: #241f15;
+	}
+	.meta {
+		margin-top: 18px;
+		font-size: 0.85rem;
+		color: #6b5f49;
+	}
+	.meta a { color: #6b5f49; }
+	footer {
+		position: absolute;
+		bottom: 20px;
+		font-size: 0.8rem;
+		color: #6b5f49;
+	}
+	footer a { color: #241f15; }
+</style>
+</head>
+<body>
+	<h1>Saudagar</h1>
+	<p class="tagline">an offline trading game for android — six cities, one wallet, no day limit</p>
+	<a class="cta" id="download" href="https://github.com/purplevarun/saudagar/releases/latest">Download the APK</a>
+	<div class="meta"><span id="version"></span> · <a href="https://github.com/purplevarun/saudagar/releases">all releases</a></div>
+	<footer><a href="https://github.com/purplevarun/saudagar">source on github</a></footer>
+	<script>
+		fetch("https://api.github.com/repos/purplevarun/saudagar/releases/latest")
+			.then(function (r) { return r.ok ? r.json() : null; })
+			.then(function (release) {
+				if (!release) return;
+				var apk = (release.assets || []).find(function (a) {
+					return a.name.endsWith(".apk");
+				});
+				if (apk) document.getElementById("download").href = apk.browser_download_url;
+				if (release.tag_name) document.getElementById("version").textContent = release.tag_name;
+			})
+			.catch(function () {});
+	</script>
+</body>
+</html>

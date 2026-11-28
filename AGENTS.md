@@ -50,7 +50,7 @@ in place; update them with `scripts/sync_agent_skills.py`.
 
 ### Issue tracker
 
-Issues and specs live in GitHub Issues on `purplevarun/saudagar_android`, worked with the `gh` CLI. See `docs/agents/issue-tracker.md`.
+Issues and specs live in GitHub Issues on `purplevarun/saudagar`, worked with the `gh` CLI. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

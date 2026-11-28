@@ -26,7 +26,7 @@ and the theme is not about drugs.
 | Distribution | Sideload only. Signed with a local release key, made the way the user's `coins` repo does it. No store. |
 | Size | Small. The release APK is 0.91 MB. |
 | Names | Decided 28 Nov 2026 (user delegated): title **Saudagar** — "trader", a rank in the ladder and the game's whole arc. Goods and ranks keep their era-real names. `applicationId` stays `com.purplevarun.trader` (invisible; renaming would orphan installed saves). |
-| Repo | `purplevarun/saudagar_android` (renamed from `druglord_android`; GitHub redirects the old URL). Public, because GitHub Actions would not run on the private repo (account billing block). |
+| Repo | `purplevarun/saudagar` (was `saudagar_android`, earlier `druglord_android`; GitHub redirects old URLs). Public, because GitHub Actions would not run on the private repo (account billing block). Site: `https://purplevarun.github.io/saudagar/` served from `gh-pages/` by the pages workflow. |
 | Branches | Work only on `main`. All other branches were deleted at the user's request. |
 | Process | Use Matt Pocock's skills (vendored in `.agents/skills/`) and Lauren Tan's pstack (not yet added; see below). |
 
@@ -249,7 +249,7 @@ then a check on the emulator, then commit and push to `main`.
 7. ~~The rest of the mockup.~~ **Done** in `fc9f73e` (issue #7): movers ticker and
    speciality line in the market header; rumours that land (or dud) as real swings.
 8. ~~Naming pass.~~ **Done** in `c977611` (issue #8): the game is **Saudagar**; repo renamed
-   `purplevarun/saudagar_android`; goods/ranks unchanged; `applicationId` unchanged. The local
+   `purplevarun/saudagar`; goods/ranks unchanged; `applicationId` unchanged. The local
    dir is still `druglord_android` on disk — renaming the working directory was deliberately
    skipped; do it between sessions if wanted.
 9. ~~Balance pass.~~ **Done** in `e142d36` (issue #9): `BalanceTest` plays 300 seeded runs of
