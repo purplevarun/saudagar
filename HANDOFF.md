@@ -2,7 +2,7 @@
 
 Context for the next agent or session picking up this repo. Read `AGENTS.md` first: it holds the
 rules. This file holds what is not written down anywhere else: why things are the way they are,
-the local machine, known gaps, and the plan. Last updated 28 Nov 2026, at commit `fc9f73e`.
+the local machine, known gaps, and the plan. Last updated 29 Nov 2026, at commit `37db871`.
 
 ## The goal
 
