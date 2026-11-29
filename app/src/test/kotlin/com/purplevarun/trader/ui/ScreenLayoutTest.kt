@@ -75,7 +75,7 @@ class ScreenLayoutTest(private val case: Case) {
             BANK -> Phase.Playing(run, Overlay.Bank)
             LUGGAGE -> Phase.Playing(run, Overlay.Luggage)
             GODOWN -> Phase.Playing(run, Overlay.Godown)
-            KEYPAD -> Phase.Playing(run, Overlay.None, keypad = KeypadSpec.Market(GoodId.SILK_SAREES))
+            KEYPAD -> Phase.Playing(run, Overlay.None, keypad = KeypadSpec.Money(MoneyVerb.BORROW))
             EVENT -> Phase.Playing(
                 run,
                 Overlay.None,

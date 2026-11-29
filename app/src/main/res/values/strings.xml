@@ -25,6 +25,10 @@
     <string name="change_flat">0%</string>
     <string name="buy_one">Buy one %1$s</string>
     <string name="sell_one">Sell one %1$s</string>
+    <string name="buy_all">buy all</string>
+    <string name="sell_all">sell all</string>
+    <string name="buy_all_label">Buy all the %1$s the wallet covers</string>
+    <string name="sell_all_label">Sell all %1$s held</string>
 
     <string name="done">Done</string>
 

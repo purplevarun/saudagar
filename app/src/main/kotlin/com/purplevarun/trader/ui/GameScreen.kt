@@ -154,9 +154,7 @@ fun GameScreenContent(
                 } else {
                     HomeScreen(
                         state = run,
-                        onBuy = { onAction(Action.Buy(it, 1)) },
-                        onSell = { onAction(Action.Sell(it, 1)) },
-                        onExact = { onKeypad(KeypadSpec.Market(it)) },
+                        onAction = onAction,
                         onOpenPlace = { onOverlayChange(it) },
                         onTravel = { onOverlayChange(Overlay.Map) },
                         onEndDay = { onAction(Action.EndDay) },
@@ -297,7 +295,6 @@ private const val KEYPAD_PREFIX = "keypad:"
 
 private fun keypadToString(spec: KeypadSpec?): String = when (spec) {
     null -> KEYPAD_PREFIX + "none"
-    is KeypadSpec.Market -> KEYPAD_PREFIX + "market:" + spec.good.name
     is KeypadSpec.Money -> KEYPAD_PREFIX + "money:" + spec.verb.name
     is KeypadSpec.Godown -> KEYPAD_PREFIX + "godown:" + spec.good.name + ":" + spec.verb.name
 }
@@ -305,7 +302,6 @@ private fun keypadToString(spec: KeypadSpec?): String = when (spec) {
 private fun stringToKeypad(saved: String): KeypadSpec? {
     val parts = saved.removePrefix(KEYPAD_PREFIX).split(":")
     return when (parts[0]) {
-        "market" -> KeypadSpec.Market(GoodId.valueOf(parts[1]))
         "money" -> KeypadSpec.Money(MoneyVerb.valueOf(parts[1]))
         "godown" -> KeypadSpec.Godown(GoodId.valueOf(parts[1]), GodownVerb.valueOf(parts[2]))
         else -> null

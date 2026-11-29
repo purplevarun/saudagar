@@ -300,6 +300,8 @@ object TestTags {
 
     fun cityLabel(city: com.purplevarun.trader.engine.CityId) = "city_${city.name}"
     fun exact(surface: String) = "exact_$surface"
+    fun buyAll(good: com.purplevarun.trader.engine.GoodId) = "buyAll_$good"
+    fun sellAll(good: com.purplevarun.trader.engine.GoodId) = "sellAll_$good"
     fun key(digit: String) = "key_$digit"
     fun borrow(amountRupees: Long) = "borrow_$amountRupees"
     fun repay(amountRupees: Long) = "repay_$amountRupees"

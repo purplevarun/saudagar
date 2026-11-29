@@ -63,20 +63,19 @@ fun MandiHeader(state: RunState, modifier: Modifier = Modifier) {
     }
 }
 
-/** One good in the mandi: its name and how many you hold, against its price and − exact +. */
+/** One good in the mandi: its name and how many you hold, against its price and − / all / +. */
 @Composable
 fun MarketRow(
     state: RunState,
     good: Good,
-    onBuy: (GoodId) -> Unit,
-    onSell: (GoodId) -> Unit,
-    onExact: (GoodId) -> Unit,
+    onAction: (Action) -> Unit,
 ) {
     val name = stringResource(goodNameRes(good.id))
     val unit = stringResource(unitNameRes(good.unit))
     val held = state.held(good.id)
+    val maxBuyable = state.maxBuyable(good.id)
     val canBuy = Game.check(state, Action.Buy(good.id, 1)) == null
-    val canSell = Game.check(state, Action.Sell(good.id, 1)) == null
+    val canSell = held > 0
 
     InfoBesideOrAboveTrade(
         modifier = Modifier
@@ -107,23 +106,30 @@ fun MarketRow(
                         label = stringResource(R.string.sell_one, name),
                         filled = false,
                         enabled = canSell,
-                        onClick = { onSell(good.id) },
-                        onLongClick = { onExact(good.id) },
+                        onClick = { onAction(Action.Sell(good.id, 1)) },
                     )
-                    AmountChip(
-                        text = stringResource(R.string.exact_amount),
-                        label = stringResource(R.string.exact_amount_label),
-                        enabled = true,
-                        onClick = { onExact(good.id) },
-                        modifier = Modifier.testTag(TestTags.exact("market_${good.id.name}")),
-                    )
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        AmountChip(
+                            text = stringResource(R.string.sell_all),
+                            label = stringResource(R.string.sell_all_label, name),
+                            enabled = canSell,
+                            onClick = { onAction(Action.Sell(good.id, held)) },
+                            modifier = Modifier.testTag(TestTags.sellAll(good.id)),
+                        )
+                        AmountChip(
+                            text = stringResource(R.string.buy_all),
+                            label = stringResource(R.string.buy_all_label, name),
+                            enabled = maxBuyable > 0,
+                            onClick = { onAction(Action.Buy(good.id, maxBuyable)) },
+                            modifier = Modifier.testTag(TestTags.buyAll(good.id)),
+                        )
+                    }
                     RoundButton(
                         symbol = "+",
                         label = stringResource(R.string.buy_one, name),
                         filled = true,
                         enabled = canBuy,
-                        onClick = { onBuy(good.id) },
-                        onLongClick = { onExact(good.id) },
+                        onClick = { onAction(Action.Buy(good.id, 1)) },
                     )
                 }
             }

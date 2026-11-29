@@ -24,9 +24,6 @@ import com.purplevarun.trader.engine.RunState
 
 /** What the keypad is counting and what confirming it does. */
 sealed interface KeypadSpec {
-    /** A market good: both "Buy N" and "Sell N" are offered. */
-    data class Market(val good: GoodId) : KeypadSpec
-
     /** Rupees at the sahukar or the bank. */
     data class Money(val verb: MoneyVerb) : KeypadSpec
 
@@ -92,19 +89,6 @@ private data class AmountConfirm(val text: String, val action: Action)
 private fun confirmsFor(spec: KeypadSpec, amount: Long): List<AmountConfirm> {
     val units = amount.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
     return when (spec) {
-        is KeypadSpec.Market -> {
-            val name = stringResource(goodNameRes(spec.good))
-            listOf(
-                AmountConfirm(
-                    stringResource(R.string.buy_amount_units, units, name),
-                    Action.Buy(spec.good, units),
-                ),
-                AmountConfirm(
-                    stringResource(R.string.sell_amount_units, units, name),
-                    Action.Sell(spec.good, units),
-                ),
-            )
-        }
         is KeypadSpec.Money -> {
             val (textRes, action) = when (spec.verb) {
                 MoneyVerb.BORROW -> R.string.borrow_amount to Action.Borrow(amount)
@@ -128,7 +112,6 @@ private fun confirmsFor(spec: KeypadSpec, amount: Long): List<AmountConfirm> {
 
 @Composable
 private fun keypadTitle(spec: KeypadSpec): String = when (spec) {
-    is KeypadSpec.Market -> stringResource(goodNameRes(spec.good))
     is KeypadSpec.Money -> stringResource(
         when (spec.verb) {
             MoneyVerb.BORROW -> R.string.action_borrow
@@ -143,7 +126,6 @@ private fun keypadTitle(spec: KeypadSpec): String = when (spec) {
 @Composable
 private fun amountStatus(spec: KeypadSpec, amount: Long): String {
     val goodId = when (spec) {
-        is KeypadSpec.Market -> spec.good
         is KeypadSpec.Godown -> spec.good
         is KeypadSpec.Money -> return formatRupees(amount)
     }

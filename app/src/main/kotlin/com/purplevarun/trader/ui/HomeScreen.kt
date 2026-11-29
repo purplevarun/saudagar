@@ -32,8 +32,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import com.purplevarun.trader.R
+import com.purplevarun.trader.engine.Action
 import com.purplevarun.trader.engine.GameConstants
-import com.purplevarun.trader.engine.GoodId
 import com.purplevarun.trader.engine.RunState
 import java.util.Locale
 
@@ -48,9 +48,7 @@ import java.util.Locale
 @Composable
 fun HomeScreen(
     state: RunState,
-    onBuy: (GoodId) -> Unit,
-    onSell: (GoodId) -> Unit,
-    onExact: (GoodId) -> Unit,
+    onAction: (Action) -> Unit,
     onOpenPlace: (Overlay) -> Unit,
     onTravel: () -> Unit,
     onEndDay: () -> Unit,
@@ -73,7 +71,7 @@ fun HomeScreen(
                 MandiHeader(state)
                 Divider()
                 for (good in GameConstants.GOODS) {
-                    MarketRow(state, good, onBuy, onSell, onExact)
+                    MarketRow(state, good, onAction)
                     Divider()
                 }
             }

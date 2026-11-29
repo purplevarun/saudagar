@@ -94,6 +94,10 @@ delete it if it lingers); the user picked **mandi-first** ("very intuitive and s
   `ScreenLayoutTest` caught the buttons squeezed to 0px).
 - `MarketScreen.kt` became `Mandi.kt` (header + row pieces); `MapScreen.kt` is new;
   `SecondaryButton` was added for the Travel half of the footer pair.
+- **The market keypad is gone** (user, 29 Nov): rows are `− sell all buy all +` —
+  `buy all` = `state.maxBuyable` units, `sell all` = everything held. `KeypadSpec.Market`
+  is deleted; the exact-amount keypad survives only on money and godown surfaces.
+  `MarketRow` now takes one `onAction: (Action) -> Unit`.
 - Balance: `BalanceTest`'s bot needed no strategy changes — free actions mean it just never
   starves its pocket. 300 runs: ~99% thriving, median day-60 worth ~₹8.9 lakh.
 

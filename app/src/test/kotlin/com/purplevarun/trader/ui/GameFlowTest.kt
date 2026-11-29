@@ -107,6 +107,8 @@ class GameFlowTest {
 
         compose.onNodeWithContentDescription("Buy one Gold").assertIsNotEnabled()
         compose.onNodeWithContentDescription("Sell one Gold").assertIsNotEnabled()
+        compose.onNodeWithTag(TestTags.buyAll(GoodId.GOLD)).assertIsNotEnabled()
+        compose.onNodeWithTag(TestTags.sellAll(GoodId.GOLD)).assertIsNotEnabled()
         compose.onNodeWithContentDescription("Buy one Onions").assertIsEnabled()
     }
 
@@ -537,41 +539,30 @@ class GameFlowTest {
     }
 
     @Test
-    fun `holding a market button opens the keypad and buys the amount typed`() {
+    fun `buy all takes as many as the wallet and the luggage allow`() {
         start()
 
-        compose.onNodeWithContentDescription("Buy one Onions")
-            .performSemanticsAction(SemanticsActions.OnLongClick)
-
-        compose.onNodeWithTag(TestTags.KEYPAD_SHEET).assertExists()
-        // Nothing typed yet, so nothing can be confirmed.
-        compose.onNodeWithTag(TestTags.AMOUNT_CONFIRM).assertIsNotEnabled()
-
-        // More than the pocket holds: the button stays dark.
-        compose.onNodeWithTag(TestTags.key("2")).performClick()
-        compose.onNodeWithTag(TestTags.key("0")).performClick()
-        compose.onNodeWithTag(TestTags.key("0")).performClick()
-        compose.onNodeWithTag(TestTags.AMOUNT_CONFIRM).assertIsNotEnabled()
-
-        compose.onNodeWithTag(TestTags.key("del")).performClick()
-        compose.onNodeWithText("Buy 20 Onions").assertExists()
-        compose.onNodeWithTag(TestTags.AMOUNT_CONFIRM).performClick()
+        compose.onNodeWithTag(TestTags.buyAll(GoodId.ONIONS)).performClick()
         settleEvents()
 
-        compose.onNodeWithText("quintal · 20 held").assertExists()
-
-        compose.onNodeWithText("Close").performClick()
-        compose.onNodeWithTag(TestTags.KEYPAD_SHEET).assertDoesNotExist()
+        val bought = newRun.maxBuyable(GoodId.ONIONS)
+        compose.onNodeWithText("quintal · $bought held").assertExists()
+        // The whole order pays the price it moved itself to — the engine does the math.
+        val moved = Game.apply(newRun, Action.Buy(GoodId.ONIONS, bought)) as Outcome.Done
+        compose.onNodeWithText("Cash ${formatRupees(moved.state.cashRupees)} · Debt ₹5,000").assertExists()
     }
 
     @Test
-    fun `the exact chip on a good opens the keypad too`() {
-        start()
+    fun `sell all empties the good in one tap`() {
+        val loaded = newRun.copy(holdings = mapOf(GoodId.ONIONS to 5))
+        start(loaded)
 
-        compose.onNodeWithTag(TestTags.exact("market_ONIONS")).performClick()
+        compose.onNodeWithTag(TestTags.sellAll(GoodId.ONIONS)).performClick()
+        settleEvents()
 
-        compose.onNodeWithTag(TestTags.KEYPAD_SHEET).assertExists()
-        compose.onNodeWithText("0 quintal").assertExists()
+        // Five onions gone at whatever the dump left the price at — the engine does the math.
+        val moved = Game.apply(loaded, Action.Sell(GoodId.ONIONS, 5)) as Outcome.Done
+        compose.onNodeWithText("Cash ${formatRupees(moved.state.cashRupees)} · Debt ₹5,000").assertExists()
     }
 
     @Test
