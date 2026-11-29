@@ -17,15 +17,15 @@ class FacilitiesTest {
     @Test
     fun `borrowing puts money in your pocket and the same on your debt`() {
         val after = done(Game.applyQuietly(debtFree, Action.Borrow(2_000)))
-        assertEquals(12_000L - after.livingCostPerDay, after.cashRupees)
+        assertEquals(12_000L, after.cashRupees)
         assertEquals(2_000L, after.debtRupees)
-        assertEquals(debtFree.netWorthRupees - after.livingCostPerDay, after.netWorthRupees)
+        assertEquals(debtFree.netWorthRupees, after.netWorthRupees)
     }
 
     @Test
     fun `repaying takes cash off you and debt off the books`() {
         val after = done(Game.applyQuietly(start, Action.Repay(3_000)))
-        assertEquals(7_000L - after.livingCostPerDay, after.cashRupees)
+        assertEquals(7_000L, after.cashRupees)
         assertEquals(2_000L, after.debtRupees)
     }
 
@@ -39,11 +39,11 @@ class FacilitiesTest {
     @Test
     fun `a deposit moves cash into the bank and a withdrawal brings it back`() {
         val saved = done(Game.applyQuietly(start, Action.Deposit(4_000)))
-        assertEquals(6_000L - saved.livingCostPerDay, saved.cashRupees)
+        assertEquals(6_000L, saved.cashRupees)
         assertEquals(4_000L, saved.bankRupees)
 
         val back = done(Game.applyQuietly(saved, Action.Withdraw(1_500)))
-        assertEquals(7_500L - 2 * back.livingCostPerDay, back.cashRupees)
+        assertEquals(7_500L, back.cashRupees)
         assertEquals(2_500L, back.bankRupees)
     }
 
@@ -85,15 +85,15 @@ class FacilitiesTest {
     @Test
     fun `saved money counts toward net worth`() {
         val saved = done(Game.applyQuietly(start, Action.Deposit(10_000)))
-        // Nothing gained, nothing lost — except the day's living the deposit cost.
-        assertEquals(start.netWorthRupees - saved.livingCostPerDay, saved.netWorthRupees)
+        // Nothing gained, nothing lost: an errand, not a day.
+        assertEquals(start.netWorthRupees, saved.netWorthRupees)
     }
 
     @Test
     fun `a better transport costs its price and raises the luggage`() {
         val after = done(Game.applyQuietly(start, Action.BuyTransport(TransportId.TRUNK)))
         assertEquals(
-            10_000L - GameConstants.transport(TransportId.TRUNK).priceRupees - after.livingCostPerDay,
+            10_000L - GameConstants.transport(TransportId.TRUNK).priceRupees,
             after.cashRupees,
         )
         assertEquals(TransportId.TRUNK, after.transport)

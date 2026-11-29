@@ -25,9 +25,10 @@ class GameTest {
     @Test
     fun `buying takes the price from cash and puts the goods in the luggage`() {
         val after = done(Game.applyQuietly(start, Action.Buy(ONIONS, 3)))
-        // The order nudged the price up a touch; the goods were charged at the moved price,
-        // and the move itself cost a day's living in Mumbai.
-        assertEquals(10_000L - 3 * after.priceOf(ONIONS) - after.livingCostPerDay, after.cashRupees)
+        // The order nudged the price up a touch and the goods were charged at the moved
+        // price; trading takes no day and costs no keep — only travel and End day do.
+        assertEquals(10_000L - 3 * after.priceOf(ONIONS), after.cashRupees)
+        assertEquals(1, after.day)
         assertEquals(3, after.held(ONIONS))
         assertEquals(3, after.luggageUsed)
     }
@@ -36,19 +37,81 @@ class GameTest {
     fun `selling back what was just bought loses a little to the market`() {
         val bought = done(Game.applyQuietly(start, Action.Buy(COTTON, 2)))
         val sold = done(Game.applyQuietly(bought, Action.Sell(COTTON, 2)))
-        // The buy pushed the price up and the sell pulled it back: the spread is the market's
-        // cut, and two moves cost two days of living on top.
+        // The buy pushed the price up and the sell pulled it back: the spread is the
+        // market's cut, and the day never moved so living was never billed.
         assertTrue(sold.cashRupees < 10_000)
-        assertTrue(sold.cashRupees >= 10_000 - bought.priceOf(COTTON) - 2 * start.livingCostPerDay)
+        assertTrue(sold.cashRupees >= 10_000 - bought.priceOf(COTTON))
+        assertEquals(1, sold.day)
         assertEquals(0, sold.held(COTTON))
         assertFalse("nothing left of a good means it is not listed at all", COTTON in sold.holdings)
     }
 
     @Test
-    fun `buying changes net worth only by the day's living it cost`() {
+    fun `buying changes net worth only by the market's spread`() {
         val loaded = done(Game.applyQuietly(start, Action.Buy(COTTON, 4)))
         assertEquals(5_000L, start.netWorthRupees)
-        assertEquals(5_000L - loaded.livingCostPerDay, loaded.netWorthRupees)
+        assertTrue(loaded.netWorthRupees <= 5_000L)
+    }
+
+    @Test
+    fun `ending the day takes the day and bills the city's keep`() {
+        val after = done(Game.applyQuietly(start, Action.EndDay))
+        assertEquals(2, after.day)
+        assertEquals(10_000L - start.livingCostPerDay, after.cashRupees)
+    }
+
+    @Test
+    fun `ending the day ticks interest, rent and the decay of old news`() {
+        val rich = start.copy(
+            bankRupees = 1_000L,
+            godowns = mapOf(CityId.CALCUTTA to mapOf(ONIONS to 10)),
+            priceShifts = listOf(PriceShift(CityId.MUMBAI, ONIONS, 1_000)),
+        )
+        val after = done(Game.applyQuietly(rich, Action.EndDay))
+        assertEquals(2, after.day)
+        assertEquals(
+            (5_000L * 1.08).toLong(),
+            after.debtRupees,
+        )
+        assertEquals((1_000L * 1.01).toLong(), after.bankRupees)
+        val spent = rich.livingCostPerDay + GameConstants.GODOWN_DAILY_RENT_RUPEES
+        assertEquals(rich.cashRupees - spent, after.cashRupees)
+        assertEquals(500, after.priceShifts.single().basisPoints)
+    }
+
+    @Test
+    fun `ending the day with an empty pocket lands the keep on the debt, with its own clock`() {
+        val skint = start.copy(cashRupees = 0L, debtRupees = 0L, debtDueDay = 0)
+        val after = done(Game.applyQuietly(skint, Action.EndDay))
+        assertEquals(skint.livingCostPerDay, after.debtRupees)
+        assertEquals(2 + GameConstants.COLLECTOR_AFTER_DAYS, after.debtDueDay)
+    }
+
+    @Test
+    fun `the collector's deadline arrives by ending days`() {
+        var state = start
+        repeat(GameConstants.COLLECTOR_AFTER_DAYS - 1) {
+            state = done(Game.applyQuietly(state, Action.EndDay))
+        }
+        assertEquals(GameConstants.COLLECTOR_AFTER_DAYS, state.day)
+        assertFalse(state.collectorDue)
+        state = done(Game.applyQuietly(state, Action.EndDay))
+        assertTrue(state.collectorDue)
+    }
+
+    @Test
+    fun `errands do not roll the dice, but ending the day can`() {
+        val rolled = done(Game.apply(start, Action.Deposit(1_000L)))
+        assertEquals(0L, rolled.rngRolls)
+        var eventful = false
+        var seed = 1L
+        while (!eventful && seed <= 200L) {
+            val outcome = Game.apply(RunState.newRun(seed), Action.EndDay)
+            val endState = done(outcome)
+            if ((outcome as Outcome.Done).events.isNotEmpty()) eventful = true
+            seed++
+        }
+        assertTrue("ending the day should be able to bring an in-town event", eventful)
     }
 
     @Test

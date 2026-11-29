@@ -21,11 +21,12 @@ class SurvivalTest {
     }
 
     @Test
-    fun `every move in a city costs a day of living there`() {
-        val after = done(Game.applyQuietly(start, Action.Buy(ONIONS, 1)))
-        val spent = 10_000 - after.cashRupees
-        val price = after.priceOf(ONIONS)
-        assertEquals(price + start.livingCostPerDay, spent)
+    fun `an errand costs no keep — a day ended in a city costs a day's living there`() {
+        val bought = done(Game.applyQuietly(start, Action.Buy(ONIONS, 1)))
+        assertEquals(1, bought.day)
+        assertEquals(10_000 - bought.priceOf(ONIONS), bought.cashRupees)
+        val ended = done(Game.applyQuietly(bought, Action.EndDay))
+        assertEquals(bought.cashRupees - start.livingCostPerDay, ended.cashRupees)
     }
 
     @Test
@@ -122,21 +123,21 @@ class SurvivalTest {
     @Test
     fun `living you cannot pay lands on your debt`() {
         val threadbare = start.copy(cashRupees = 10, debtRupees = 0)
-        // The deposit leaves 9 in the pocket; the day's living takes it and bills the rest.
-        val after = done(Game.applyQuietly(threadbare, Action.Deposit(1)))
+        // The day takes the ten in the pocket and bills the rest on the debt.
+        val after = done(Game.applyQuietly(threadbare, Action.EndDay))
         assertEquals(0, after.cashRupees)
-        assertEquals(threadbare.livingCostPerDay - 9, after.debtRupees)
+        assertEquals(threadbare.livingCostPerDay - 10, after.debtRupees)
     }
 
     @Test
     fun `debt taken without borrowing still gets a deadline`() {
         val threadbare = start.copy(cashRupees = 10, debtRupees = 0, debtDueDay = 0)
-        val after = done(Game.applyQuietly(threadbare, Action.Deposit(1)))
-        // Unpaid keep owes like a loan: the collector's clock starts from today.
-        assertEquals(threadbare.day + GameConstants.COLLECTOR_AFTER_DAYS, after.debtDueDay)
+        val after = done(Game.applyQuietly(threadbare, Action.EndDay))
+        // Unpaid keep owes like a loan: the collector's clock starts from the day it lands.
+        assertEquals(after.day + GameConstants.COLLECTOR_AFTER_DAYS, after.debtDueDay)
         // And a clock already ticking keeps the sooner day.
         val owing = threadbare.copy(debtRupees = 500, debtDueDay = threadbare.day + 3)
-        val again = done(Game.applyQuietly(owing, Action.Deposit(1)))
+        val again = done(Game.applyQuietly(owing, Action.EndDay))
         assertEquals(threadbare.day + 3, again.debtDueDay)
     }
 }

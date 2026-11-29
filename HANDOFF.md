@@ -32,31 +32,36 @@ and the theme is not about drugs.
 
 ## Where things stand
 
-A whole run is playable **endlessly**: a market per city with − / + to sell or buy one, train
-trips that use up days, the sahukar, the bank, the luggage shop and the godown in every city,
-random events on every move, a retire-anytime end, an end screen with a rank and an ending, and
-a best-runs list. The clock is the wallet now: living costs bleed every move, and the sahukar's
-collector is the deadline. The run and the list survive the app being closed. Details are in
-the commit history (`git log`); the main pieces:
+A whole run is playable **endlessly**: home is the city's mandi with − / + to sell or buy one,
+train trips that use up days, an **End day** button that passes a day in town, the sahukar,
+the bank, the luggage shop and the godown in every city, random events on days that pass, a
+retire-anytime end, an end screen with a rank and an ending, and a best-runs list. The clock
+is the calendar now: **a day passes only on travel or End day** — city actions are free, and
+waiting costs a day's keep plus a day on the collector's clock. The run and the list survive
+the app being closed. Details are in the commit history (`git log`); the main pieces:
 
 - `engine/`: `RunState` (the whole run: cash, debt, `debtDueDay`, bank, transport, godowns,
   holdings, `rngRolls`, `priceShifts`, `rumours`; plus `livingCostPerDay`, `collectorDue`,
   `isBroke`, `rank`, `movers()`), `Game.check` (pure validation) + `Game.apply` (check, move,
-  land due rumours, then roll the dice; `Outcome.Done` carries `events`), `chargingLiving`
-  inside `applyMove` (every non-travel move = 1 day at the city's rate; shortfalls land on
-  debt), `Market`, `RailNetwork`, `GameCalendar`, `GameConstants.RANK_THRESHOLDS`,
+  land due rumours, then — only on a day that passed — roll the dice; `Outcome.Done` carries
+  `events`), `passDay` (day++, both interests, godown rent, price-shift decay, living — the
+  one bundle `Travel` and `Action.EndDay` share), `chargingLiving` (shortfalls land on debt),
+  `Market`, `RailNetwork`, `GameCalendar`, `GameConstants.RANK_THRESHOLDS`,
   `LIVING_COST_RUPEES` (per city), `COLLECTOR_AFTER_DAYS` (10), `SURVIVAL_LOAN_RUPEES`
-  (₹5,000), `TRANSPORTS`, `GODOWN_*`, the event constants, `RUMOUR_*`, `specialityOf(city)`
+  (₹5,000), `TRANSPORTS`, `GODOWN_*`, the event constants (`EVENT_CHANCE_PER_CITY_DAY` for
+  town days, the rail table for rail days), `RUMOUR_*`, `specialityOf(city)`
   (the lowest factor in `CITY_PRICE_FACTORS`), and `Game.applyEvent` (internal test seam).
-  `Action.PayCollector` pays the whole debt cash-first.
+  `Action.PayCollector` settles debt + the day's keep atomically.
 - `app/`: `GameScreen` (`Phase`: `NewRun` / `Playing` / `Ended(run, ending)`; `Playing` queues
   `pendingEvents`; `Ending` = RETIRED/BROKE/COLLECTED; forced sheets render over events:
   `CollectorSheet` when `run.collectorDue`, else `BrokeSheet` when `run.isBroke`),
-  `HomeScreen` (header shows "Day N · ₹X a day to live here"; sahukar chip shows the
-  collector's day), `RailMap`, `MarketScreen`, `Sheet`, `FacilitiesSheets` (Sahukar/Bank/
-  Luggage/Godown), `AmountSheet` (the exact-amount keypad; `KeypadSpec` = Market/Money/
-  Godown), `EventSheet` (events + the collector and broke prompt sheets),
-  `NewRunScreen` (no picker — every run is endless), `EndScreen` (per-ending line),
+  `HomeScreen` = **the mandi** (header + `MandiHeader` + goods rows scroll; places chips and
+  Travel/End day pinned in the footer), `MapScreen` (the rails behind `Overlay.Map`;
+  `TravelSheet` renders over it and dismiss returns to the map), `Mandi` (`MandiHeader` +
+  `MarketRow` — the pieces the old `MarketScreen` was made of), `RailMap`, `Sheet`,
+  `FacilitiesSheets` (Sahukar/Bank/Luggage/Godown), `AmountSheet` (the exact-amount keypad;
+  `KeypadSpec` = Market/Money/Godown), `EventSheet` (events + the collector and broke prompt
+  sheets), `NewRunScreen` (no picker — every run is endless), `EndScreen` (per-ending line),
   `RunStore` (SharedPreferences, hand-rolled format at **v6**; v1–v5 all load — v4 debts get
   a fresh ten-day clock, v5 hears no rumours; `MAX_BEST_RUNS` = 5; `BestRun` has no run
   length any more).
@@ -65,6 +70,32 @@ the commit history (`git log`); the main pieces:
   `./gradlew test` takes under a minute on this Mac. Engine tests that want a move without
   the dice use `Game.applyQuietly` (internal); UI tests drain event sheets with
   `settleEvents()`.
+
+### Decisions made for the day model (29 Nov 2026)
+
+The user re-anchored on the Drug Lord feel: "i dont the day to end or progress on itself
+(except for travelling) i want a 'End day' button and the homescreen should'nt just be the
+map!" Three home layouts were mockuped as a `prototype/home.html` page (untracked scratch —
+delete it if it lingers); the user picked **mandi-first** ("very intuitive and simple").
+
+- **Days pass only on `Action.Travel` and `Action.EndDay`** — both run the one `passDay`
+  bundle. Every other action is free of keep and never moves the date.
+- **Living bills per day passed**, not per action. Same-day trading can't self-profit anyway
+  (the spread always loses; prices are day-seeded), so free actions aren't an exploit —
+  *waiting* is what costs.
+- **Event rolls only on day-passes**: rail days roll the rail table; EndDay rolls the town
+  table at `EVENT_CHANCE_PER_CITY_DAY` = 0.35 (was `EVENT_CHANCE_PER_CITY_ACTION` 0.05,
+  which at ~15 moves/day worked out about the same). Errands are quiet.
+- **Home is the mandi; the map is `Overlay.Map`** — a surface, not a sheet: `TravelSheet`
+  renders on top of it and its dismiss (and Back) returns to the map. `Overlay.Market` is
+  gone; the saver still maps an old "market" string to `Map`.
+- **Layout rule kept**: the header + mandi scroll with the goods rows; the places chips and
+  the Travel/End day pair stay pinned in the footer (the first attempt pinned all four and
+  `ScreenLayoutTest` caught the buttons squeezed to 0px).
+- `MarketScreen.kt` became `Mandi.kt` (header + row pieces); `MapScreen.kt` is new;
+  `SecondaryButton` was added for the Travel half of the footer pair.
+- Balance: `BalanceTest`'s bot needed no strategy changes — free actions mean it just never
+  starves its pocket. 300 runs: ~99% thriving, median day-60 worth ~₹8.9 lakh.
 
 ### Decisions made for slice 7 (28 Nov 2026)
 

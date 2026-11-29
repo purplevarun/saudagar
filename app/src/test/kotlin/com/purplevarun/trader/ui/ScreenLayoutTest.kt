@@ -50,32 +50,32 @@ import org.robolectric.annotation.GraphicsMode
 class ScreenLayoutTest(private val case: Case) {
 
     enum class Screen(val mainActionTag: String, val showsMap: Boolean) {
-        HOME(TestTags.MARKET_DRAWER, showsMap = true),
-        MARKET(TestTags.MARKET_DONE, showsMap = false),
+        HOME(TestTags.END_DAY, showsMap = false),
+        MAP(TestTags.MAP_DONE, showsMap = true),
         TRAVEL(TestTags.BOARD_TRAIN, showsMap = true),
-        END_RUN(TestTags.CONFIRM_END_RUN, showsMap = true),
-        SAHUKAR(TestTags.borrow(1_000), showsMap = true),
-        BANK(TestTags.deposit(1_000), showsMap = true),
-        LUGGAGE(TestTags.buyTransport(TransportId.TRUNK), showsMap = true),
-        GODOWN(TestTags.GODOWN_CLOSE, showsMap = true),
+        END_RUN(TestTags.CONFIRM_END_RUN, showsMap = false),
+        SAHUKAR(TestTags.borrow(1_000), showsMap = false),
+        BANK(TestTags.deposit(1_000), showsMap = false),
+        LUGGAGE(TestTags.buyTransport(TransportId.TRUNK), showsMap = false),
+        GODOWN(TestTags.GODOWN_CLOSE, showsMap = false),
         KEYPAD(TestTags.AMOUNT_CONFIRM, showsMap = false),
-        EVENT(TestTags.GOT_IT_EVENT, showsMap = true),
-        COLLECTOR(TestTags.PAY_COLLECTOR, showsMap = true),
-        BROKE(TestTags.BORROW_AGAIN, showsMap = true),
+        EVENT(TestTags.GOT_IT_EVENT, showsMap = false),
+        COLLECTOR(TestTags.PAY_COLLECTOR, showsMap = false),
+        BROKE(TestTags.BORROW_AGAIN, showsMap = false),
         NEW_RUN(TestTags.START_RUN, showsMap = false),
         ENDED(TestTags.NEW_RUN, showsMap = false),
         ;
 
         fun phase(run: RunState): Phase = when (this) {
             HOME -> Phase.Playing(run, Overlay.None)
-            MARKET -> Phase.Playing(run, Overlay.Market)
+            MAP -> Phase.Playing(run, Overlay.Map)
             TRAVEL -> Phase.Playing(run, Overlay.Travel(CityId.SRINAGAR))
             END_RUN -> Phase.Playing(run, Overlay.EndRun)
             SAHUKAR -> Phase.Playing(run, Overlay.Sahukar)
             BANK -> Phase.Playing(run, Overlay.Bank)
             LUGGAGE -> Phase.Playing(run, Overlay.Luggage)
             GODOWN -> Phase.Playing(run, Overlay.Godown)
-            KEYPAD -> Phase.Playing(run, Overlay.Market, keypad = KeypadSpec.Market(GoodId.SILK_SAREES))
+            KEYPAD -> Phase.Playing(run, Overlay.None, keypad = KeypadSpec.Market(GoodId.SILK_SAREES))
             EVENT -> Phase.Playing(
                 run,
                 Overlay.None,

@@ -59,7 +59,7 @@ class GameFlowTest {
         return store
     }
 
-    private fun openMarket() = compose.onNodeWithTag(TestTags.MARKET_DRAWER).performClick()
+    private fun openMap() = compose.onNodeWithTag(TestTags.TRAVEL).performClick()
 
     private fun tapCity(city: CityId) = compose
         .onNodeWithTag(TestTags.cityLabel(city), useUnmergedTree = true)
@@ -76,20 +76,19 @@ class GameFlowTest {
     fun `buying one of a good takes its price from cash and puts it in the luggage`() {
         val price = newRun.priceOf(GoodId.ONIONS)
         start()
-        openMarket()
 
         compose.onNodeWithContentDescription("Buy one Onions").performClick()
         settleEvents()
 
+        // The mandi is home itself, and trading in town is free: the day and the keep stay put.
         compose.onNodeWithText("quintal · 1 held").assertExists()
-        compose.onNodeWithText("Day 1 · ${formatRupees(10_000 - price - newRun.livingCostPerDay)}").assertExists()
-        compose.onNodeWithText("Luggage 1/100").assertExists()
+        compose.onNodeWithText("Cash ${formatRupees(10_000 - price)} · Debt ₹5,000").assertExists()
+        compose.onNodeWithText("Day 1").assertExists()
     }
 
     @Test
     fun `selling one gives its price back, give or take the market's cut`() {
         start()
-        openMarket()
         compose.onNodeWithContentDescription("Buy one Cotton").performClick()
         settleEvents()
 
@@ -97,15 +96,14 @@ class GameFlowTest {
         settleEvents()
 
         // The buy nudged the price up and the sell sold at base: a rupee of market impact,
-        // and two moves cost two days of living.
-        compose.onNodeWithText("Day 1 · ${formatRupees(9_999 - 2 * newRun.livingCostPerDay)}").assertExists()
+        // and two moves in town cost no keep.
+        compose.onNodeWithText("Cash ${formatRupees(9_999)} · Debt ₹5,000").assertExists()
         compose.onNodeWithContentDescription("Sell one Cotton").assertIsNotEnabled()
     }
 
     @Test
     fun `what cash cannot cover cannot be bought, and what is not carried cannot be sold`() {
         start()
-        openMarket()
 
         compose.onNodeWithContentDescription("Buy one Gold").assertIsNotEnabled()
         compose.onNodeWithContentDescription("Sell one Gold").assertIsNotEnabled()
@@ -115,6 +113,7 @@ class GameFlowTest {
     @Test
     fun `travelling takes days and moves you to the next market`() {
         start()
+        openMap()
         tapCity(CityId.DELHI)
 
         compose.onNodeWithText("1 day by train · direct").assertExists()
@@ -128,6 +127,7 @@ class GameFlowTest {
     @Test
     fun `a trip with changes says where it changes and when it arrives`() {
         start(newRun.copy(city = CityId.BANGALORE))
+        openMap()
         tapCity(CityId.SRINAGAR)
 
         compose.onNodeWithText("3 days by train · via Mumbai, Delhi").assertExists()
@@ -135,24 +135,48 @@ class GameFlowTest {
     }
 
     @Test
-    fun `tapping the city you are in opens its market`() {
+    fun `travel opens the rail map, and the way back is the city you are in or Done`() {
         start()
+        openMap()
+
+        compose.onNodeWithTag(TestTags.RAIL_MAP).assertExists()
+        compose.onNodeWithText("Mumbai mandi").assertDoesNotExist()
+
         tapCity(CityId.MUMBAI)
 
-        compose.onNodeWithTag(TestTags.MARKET).assertExists()
+        compose.onNodeWithTag(TestTags.RAIL_MAP).assertDoesNotExist()
+        compose.onNodeWithText("Mumbai mandi").assertExists()
+
+        openMap()
+        compose.onNodeWithTag(TestTags.MAP_DONE).performClick()
+
+        compose.onNodeWithText("Mumbai mandi").assertExists()
     }
 
     @Test
-    fun `back closes the market`() {
+    fun `stepping off a trip leaves you on the map`() {
         start()
-        openMarket()
+        openMap()
+        tapCity(CityId.DELHI)
 
-        // Let the market finish appearing (and its back handler switch on) before pressing back.
+        compose.onNodeWithTag(TestTags.TRAVEL_SHEET).assertExists()
+        compose.onNodeWithText("Cancel").performClick()
+
+        compose.onNodeWithTag(TestTags.TRAVEL_SHEET).assertDoesNotExist()
+        compose.onNodeWithTag(TestTags.RAIL_MAP).assertExists()
+    }
+
+    @Test
+    fun `back closes the map`() {
+        start()
+        openMap()
+
+        // Let the map finish appearing (and its back handler switch on) before pressing back.
         compose.waitForIdle()
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
 
-        compose.onNodeWithTag(TestTags.MARKET).assertDoesNotExist()
-        compose.onNodeWithTag(TestTags.MARKET_DRAWER).assertExists()
+        compose.onNodeWithTag(TestTags.RAIL_MAP).assertDoesNotExist()
+        compose.onNodeWithText("Mumbai mandi").assertExists()
     }
 
     @Test
@@ -163,13 +187,14 @@ class GameFlowTest {
         restorer.setContent {
             GameScreen(store = store, newRun = { RunState.newRun(seed = 42) })
         }
-        openMarket()
         compose.onNodeWithContentDescription("Buy one Onions").performClick()
         settleEvents()
+        openMap()
 
         restorer.emulateSavedInstanceStateRestore()
 
-        compose.onNodeWithTag(TestTags.MARKET).assertExists()
+        compose.onNodeWithTag(TestTags.RAIL_MAP).assertExists()
+        compose.onNodeWithTag(TestTags.MAP_DONE).performClick()
         compose.onNodeWithText("quintal · 1 held").assertExists()
     }
 
@@ -246,6 +271,7 @@ class GameFlowTest {
     fun `the collector knocks when the ten days run out`() {
         start(newRun.copy(day = newRun.debtDueDay - 1, cashRupees = 100_000))
 
+        openMap()
         tapCity(CityId.DELHI)
         compose.onNodeWithTag(TestTags.BOARD_TRAIN).performClick()
         settleEvents()
@@ -263,6 +289,7 @@ class GameFlowTest {
     fun `when you cannot pay the collector ends the run`() {
         start(newRun.copy(day = newRun.debtDueDay - 1, cashRupees = 100))
 
+        openMap()
         tapCity(CityId.DELHI)
         compose.onNodeWithTag(TestTags.BOARD_TRAIN).performClick()
         settleEvents()
@@ -315,7 +342,7 @@ class GameFlowTest {
         compose.onNodeWithTag(TestTags.LUGGAGE_SHEET).assertExists()
         compose.onNodeWithText("Close").performClick()
 
-        compose.onNodeWithTag(TestTags.MARKET_DRAWER).assertExists()
+        compose.onNodeWithTag(TestTags.END_DAY).assertExists()
     }
 
     @Test
@@ -349,7 +376,7 @@ class GameFlowTest {
         settleEvents()
 
         compose.onNodeWithText("You owe nothing.").assertExists()
-        compose.onNodeWithText("Cash ₹4,880").assertExists()
+        compose.onNodeWithText("Cash ₹5,000").assertExists()
     }
 
     @Test
@@ -362,13 +389,13 @@ class GameFlowTest {
         settleEvents()
 
         compose.onNodeWithText("In the bank ₹1,000").assertExists()
-        compose.onNodeWithText("Cash ₹8,880").assertExists()
+        compose.onNodeWithText("Cash ₹9,000").assertExists()
 
         compose.onNodeWithTag(TestTags.WITHDRAW_ALL).performClick()
         settleEvents()
 
         compose.onNodeWithText("Nothing in the bank.").assertExists()
-        compose.onNodeWithText("Cash ₹9,760").assertExists()
+        compose.onNodeWithText("Cash ₹10,000").assertExists()
     }
 
     @Test
@@ -385,12 +412,21 @@ class GameFlowTest {
         settleEvents()
         compose.onNodeWithText("Close").performClick()
 
+        openMap()
         tapCity(CityId.DELHI)
         compose.onNodeWithTag(TestTags.BOARD_TRAIN).performClick()
         settleEvents()
 
-        // One day on the rails: the sahukar's 8%, the bank's 1%, and a day's keep in Delhi.
-        compose.onNodeWithText("Cash ₹9,660 · Debt ₹10,800").assertExists()
+        // One day on the rails: the sahukar's 8%, the bank's 1%, a day's keep in Delhi,
+        // and whatever the rails charged on the way — the engine does the math.
+        val moved = listOf(
+            Action.Borrow(10_000),
+            Action.Deposit(10_000),
+            Action.Travel(CityId.DELHI),
+        ).fold(newRun.copy(debtRupees = 0, debtDueDay = 0)) { run, action ->
+            (Game.apply(run, action) as Outcome.Done).state
+        }
+        compose.onNodeWithText("Cash ${formatRupees(moved.cashRupees)} · Debt ₹10,800").assertExists()
         compose.onNodeWithTag(TestTags.PLACE_BANK).performClick()
         compose.onNodeWithText("In the bank ₹10,100").assertExists()
     }
@@ -409,29 +445,39 @@ class GameFlowTest {
         settleEvents()
 
         compose.onNodeWithText("Trunk · 0 of 250 filled").assertExists()
-        compose.onNodeWithText("Cash ₹3,880 · Debt ₹5,000").assertExists()
+        compose.onNodeWithText("Cash ₹4,000 · Debt ₹5,000").assertExists()
 
         compose.onNodeWithText("Close").performClick()
-        openMarket()
-        compose.onNodeWithText("Luggage 0/250").assertExists()
+        compose.onNodeWithText("Trunk · 250").assertExists()
+    }
+
+    @Test
+    fun `ending the day passes a day and bills the keep`() {
+        start()
+
+        compose.onNodeWithTag(TestTags.END_DAY).performClick()
+        settleEvents()
+
+        // A day in town: the sahukar's 8% on the debt and a day's keep, no train needed.
+        compose.onNodeWithText("Day 2").assertExists()
+        compose.onNodeWithText("Cash ₹9,880 · Debt ₹5,400").assertExists()
     }
 
     @Test
     fun `what the day brings is told in a sheet and tapped away`() {
-        // Find a dice count where the next move brings an event — the dice are deterministic.
+        // Find a dice count where the day that ends brings an event — the dice are deterministic.
         val lucky = (0L..500L).first { rolls ->
-            val outcome = Game.apply(newRun.copy(rngRolls = rolls), Action.Buy(GoodId.ONIONS, 1))
+            val outcome = Game.apply(newRun.copy(rngRolls = rolls), Action.EndDay)
             outcome is Outcome.Done && outcome.events.isNotEmpty()
         }
         start(newRun.copy(rngRolls = lucky))
-        openMarket()
 
-        compose.onNodeWithContentDescription("Buy one Onions").performClick()
+        compose.onNodeWithTag(TestTags.END_DAY).performClick()
 
         compose.onNodeWithTag(TestTags.EVENT_SHEET).assertExists()
         compose.onNodeWithTag(TestTags.GOT_IT_EVENT).performClick()
         compose.onNodeWithTag(TestTags.EVENT_SHEET).assertDoesNotExist()
-        compose.onNodeWithText("quintal · 1 held").assertExists()
+        compose.onNodeWithText("Day 2").assertExists()
     }
 
     @Test
@@ -478,6 +524,7 @@ class GameFlowTest {
         val parked = RunState.newRun(seed = 42)
             .copy(godowns = mapOf(CityId.MUMBAI to mapOf(GoodId.ONIONS to 10)))
         start(parked)
+        openMap()
         tapCity(CityId.DELHI)
         compose.onNodeWithTag(TestTags.BOARD_TRAIN).performClick()
         settleEvents()
@@ -492,7 +539,6 @@ class GameFlowTest {
     @Test
     fun `holding a market button opens the keypad and buys the amount typed`() {
         start()
-        openMarket()
 
         compose.onNodeWithContentDescription("Buy one Onions")
             .performSemanticsAction(SemanticsActions.OnLongClick)
@@ -521,7 +567,6 @@ class GameFlowTest {
     @Test
     fun `the exact chip on a good opens the keypad too`() {
         start()
-        openMarket()
 
         compose.onNodeWithTag(TestTags.exact("market_ONIONS")).performClick()
 
@@ -568,7 +613,6 @@ class GameFlowTest {
     @Test
     fun `the mandi names its cheap buy and its movers`() {
         start()
-        openMarket()
 
         // Mumbai's lowest factor is onions — the header says so, and the day's
         // movers tick beside it.
@@ -578,15 +622,14 @@ class GameFlowTest {
 
     @Test
     fun `word on the street is told in a sheet`() {
-        // Find a dice count where the next move brings a rumour — the dice are deterministic.
+        // Find a dice count where the day that ends brings a rumour — the dice are deterministic.
         val lucky = (0L..500L).first { rolls ->
-            val outcome = Game.apply(newRun.copy(rngRolls = rolls), Action.Buy(GoodId.ONIONS, 1))
+            val outcome = Game.apply(newRun.copy(rngRolls = rolls), Action.EndDay)
             outcome is Outcome.Done && outcome.events.any { it is GameEvent.RumourTip }
         }
         start(newRun.copy(rngRolls = lucky))
-        openMarket()
 
-        compose.onNodeWithContentDescription("Buy one Onions").performClick()
+        compose.onNodeWithTag(TestTags.END_DAY).performClick()
 
         compose.onNodeWithTag(TestTags.EVENT_SHEET).assertExists()
         compose.onNodeWithText("word on the street").assertExists()
@@ -594,15 +637,14 @@ class GameFlowTest {
 
     @Test
     fun `the word proves right when its day comes`() {
-        // Due already: the first move lands it, before any luck of its own.
+        // Due already: the day that ends lands it, before any luck of its own.
         start(
             newRun.copy(
                 rumours = listOf(Rumour(CityId.MUMBAI, GoodId.ONIONS, landsOnDay = 1, basisPoints = 5_000)),
             ),
         )
-        openMarket()
 
-        compose.onNodeWithContentDescription("Buy one Onions").performClick()
+        compose.onNodeWithTag(TestTags.END_DAY).performClick()
 
         compose.onNodeWithTag(TestTags.EVENT_SHEET).assertExists()
         compose.onNodeWithText("the word was right").assertExists()
@@ -615,7 +657,6 @@ class GameFlowTest {
             priceShifts = listOf(PriceShift(CityId.MUMBAI, GoodId.ONIONS, 5_000)),
         )
         start(shifted)
-        openMarket()
 
         // Onions at +50% of their usual Mumbai price.
         compose.onNodeWithText(formatRupees(shifted.priceOf(GoodId.ONIONS))).assertExists()

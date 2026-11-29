@@ -82,6 +82,7 @@ object UiDimens {
     val RoundButtonBorder = 1.5.dp
 
     val ButtonCorner = 12.dp
+    val ButtonBorder = 1.5.dp
     val ButtonPaddingHorizontal = 16.dp
     val ButtonPaddingVertical = 12.dp
     val TextButtonPaddingHorizontal = 12.dp
@@ -254,10 +255,11 @@ object TestTags {
     const val SCREEN = "screen"
     const val NET_WORTH = "netWorth"
     const val RAIL_MAP = "railMap"
-    const val MARKET_DRAWER = "marketDrawer"
     const val MARKET = "market"
     const val MARKET_MOVERS = "marketMovers"
-    const val MARKET_DONE = "marketDone"
+    const val MAP_DONE = "mapDone"
+    const val TRAVEL = "travel"
+    const val END_DAY = "endDay"
     const val TRAVEL_SHEET = "travelSheet"
     const val BOARD_TRAIN = "boardTrain"
     const val END_RUN = "endRun"

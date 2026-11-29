@@ -84,6 +84,25 @@ fun PrimaryButton(text: String, enabled: Boolean, onClick: () -> Unit, modifier:
     }
 }
 
+/** A bordered button for secondary actions that sit beside a primary one. */
+@Composable
+fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(UiDimens.ButtonCorner)
+    Box(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = UiDimens.MinTouchTarget)
+            .clip(shape)
+            .background(UiColors.Paper)
+            .border(UiDimens.ButtonBorder, UiColors.Ink, shape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = UiDimens.ButtonPaddingHorizontal, vertical = UiDimens.ButtonPaddingVertical),
+        contentAlignment = Alignment.Center,
+    ) {
+        BasicText(text, style = UiType.Button.copy(color = UiColors.Ink))
+    }
+}
+
 /** A text-only button for secondary actions. */
 @Composable
 fun TextButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {

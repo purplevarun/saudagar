@@ -46,10 +46,10 @@ sealed interface Phase {
 /** How a run ended: walked away rich, out of everything, or collected by the sahukar's man. */
 enum class Ending { RETIRED, BROKE, COLLECTED }
 
-/** What is shown over the map, if anything. */
+/** What is shown over the mandi, if anything. */
 sealed interface Overlay {
     data object None : Overlay
-    data object Market : Overlay
+    data object Map : Overlay
     data object Sahukar : Overlay
     data object Bank : Overlay
     data object Luggage : Overlay
@@ -76,7 +76,11 @@ fun GameScreen(store: RunStore, newRun: () -> RunState) {
     val playing = phase as? Phase.Playing
     BackHandler(enabled = playing != null && (playing.overlay != Overlay.None || playing.keypad != null)) {
         playing?.let {
-            phase = if (it.keypad != null) it.copy(keypad = null) else it.copy(overlay = Overlay.None)
+            phase = when {
+                it.keypad != null -> it.copy(keypad = null)
+                it.overlay is Overlay.Travel -> it.copy(overlay = Overlay.Map)
+                else -> it.copy(overlay = Overlay.None)
+            }
         }
     }
 
@@ -133,27 +137,29 @@ fun GameScreenContent(
             is Phase.Ended -> EndScreen(run = phase.run, ending = phase.ending, onNewRun = onNewRun)
             is Phase.Playing -> {
                 val run = phase.run
-                if (phase.overlay == Overlay.Market) {
-                    MarketScreen(
-                        state = run,
-                        onBuy = { onAction(Action.Buy(it, 1)) },
-                        onSell = { onAction(Action.Sell(it, 1)) },
-                        onExact = { onKeypad(KeypadSpec.Market(it)) },
-                        onClose = { onOverlayChange(Overlay.None) },
-                    )
-                } else {
-                    HomeScreen(
+                // The map is a surface of its own; a travel sheet sits on top of it.
+                if (phase.overlay == Overlay.Map || phase.overlay is Overlay.Travel) {
+                    MapScreen(
                         state = run,
                         route = if (phase.overlay is Overlay.Travel) {
                             RailNetwork.route(run.city, phase.overlay.to)
                         } else {
                             emptyList()
                         },
-                        onOpenMarket = { onOverlayChange(Overlay.Market) },
                         onCityTap = { city ->
-                            onOverlayChange(if (city == run.city) Overlay.Market else Overlay.Travel(city))
+                            onOverlayChange(if (city == run.city) Overlay.None else Overlay.Travel(city))
                         },
+                        onDone = { onOverlayChange(Overlay.None) },
+                    )
+                } else {
+                    HomeScreen(
+                        state = run,
+                        onBuy = { onAction(Action.Buy(it, 1)) },
+                        onSell = { onAction(Action.Sell(it, 1)) },
+                        onExact = { onKeypad(KeypadSpec.Market(it)) },
                         onOpenPlace = { onOverlayChange(it) },
+                        onTravel = { onOverlayChange(Overlay.Map) },
+                        onEndDay = { onAction(Action.EndDay) },
                         onEndRun = { onOverlayChange(Overlay.EndRun) },
                     )
                 }
@@ -165,7 +171,7 @@ fun GameScreenContent(
                             onAction(Action.Travel(overlay.to))
                             onOverlayChange(Overlay.None)
                         },
-                        onDismiss = { onOverlayChange(Overlay.None) },
+                        onDismiss = { onOverlayChange(Overlay.Map) },
                     )
                     Overlay.Sahukar -> SahukarSheet(
                         state = run,
@@ -267,7 +273,7 @@ private const val TRAVEL_PREFIX = "travel:"
 
 private fun overlayToString(overlay: Overlay): String = when (overlay) {
     Overlay.None -> "none"
-    Overlay.Market -> "market"
+    Overlay.Map -> "map"
     Overlay.Sahukar -> "sahukar"
     Overlay.Bank -> "bank"
     Overlay.Luggage -> "luggage"
@@ -277,7 +283,7 @@ private fun overlayToString(overlay: Overlay): String = when (overlay) {
 }
 
 private fun stringToOverlay(saved: String): Overlay = when {
-    saved == "market" -> Overlay.Market
+    saved == "map" || saved == "market" -> Overlay.Map
     saved == "sahukar" -> Overlay.Sahukar
     saved == "bank" -> Overlay.Bank
     saved == "luggage" -> Overlay.Luggage

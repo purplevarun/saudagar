@@ -12,8 +12,9 @@ object GameConstants {
     const val START_DAY_OF_MONTH = 1
 
     /**
-     * What a day of living costs in each city, billed on every move (and per day on the
-     * rails at the destination's rate). Game tuning, not history; Srinagar is cheapest.
+     * What a day of living costs in each city, billed for every day that passes: rail days
+     * at the destination's rate, bandh days and ended days where you are. Errands cost no
+     * keep — only days do. Game tuning, not history; Srinagar is cheapest.
      */
     val LIVING_COST_RUPEES: Map<CityId, Long> = mapOf(
         CityId.MUMBAI to 120L,
@@ -79,8 +80,8 @@ object GameConstants {
     // Random events: the odds are first guesses, tuned in the balance pass
     /** Chance of an event on each day spent on the rails. */
     const val EVENT_CHANCE_PER_TRAVEL_DAY = 0.22
-    /** Chance of an event on each non-travel action, while you are in town. */
-    const val EVENT_CHANCE_PER_CITY_ACTION = 0.05
+    /** Chance of an event when a day is ended in town. */
+    const val EVENT_CHANCE_PER_CITY_DAY = 0.35
 
     // What the dice can bring, and what it costs
     const val PICKPOCKET_SHARE_MIN = 0.10

@@ -22,9 +22,20 @@ class RunSimulationTest {
         var retrieved = 0
         var soldStored = 0
         var collectorsPaid = 0
+        var daysEnded = 0
 
-        repeat(RUNS) {
+        repeat(RUNS) { run ->
             var state = RunState.newRun(seed = random.nextLong())
+            // Half the runs carry a debt with a far-off clock and cash to play with, so
+            // the collector's visit stays payable and the godowns see goods — days that
+            // pass keep draining a run that starts thin, and a broke trader stores nothing.
+            if (run % 2 == 1) {
+                state = state.copy(
+                    cashRupees = 60_000,
+                    debtRupees = 6_000,
+                    debtDueDay = state.day + 10_000,
+                )
+            }
             repeat(MOVES_PER_RUN) {
                 val action = randomAction(random)
                 val outcome = Game.apply(state, action)
@@ -42,6 +53,7 @@ class RunSimulationTest {
                         is Action.Retrieve -> retrieved++
                         is Action.SellStored -> soldStored++
                         Action.PayCollector -> collectorsPaid++
+                        Action.EndDay -> daysEnded++
                     }
                     state = outcome.state
                 }
@@ -72,9 +84,10 @@ class RunSimulationTest {
         assertTrue("random play should upgrade luggage", upgrades > 0)
         assertTrue("random play should use the godowns", stored > 0 && retrieved > 0 && soldStored > 0)
         assertTrue("random play should meet the collector", collectorsPaid > 0)
+        assertTrue("random play should end days", daysEnded > 0)
     }
 
-    private fun randomAction(random: Random): Action = when (random.nextInt(12)) {
+    private fun randomAction(random: Random): Action = when (random.nextInt(13)) {
         0 -> Action.Buy(GoodId.entries.random(random), random.nextInt(-2, 40))
         1 -> Action.Sell(GoodId.entries.random(random), random.nextInt(-2, 40))
         2 -> Action.Borrow(random.nextLong(-1_000, 60_000))
@@ -86,6 +99,7 @@ class RunSimulationTest {
         8 -> Action.Retrieve(GoodId.entries.random(random), random.nextInt(-2, 40))
         9 -> Action.SellStored(GoodId.entries.random(random), random.nextInt(-2, 40))
         10 -> Action.PayCollector
+        11 -> Action.EndDay
         else -> Action.Travel(CityId.entries.random(random))
     }
 

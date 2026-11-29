@@ -20,6 +20,8 @@ sealed interface Action {
     data class SellStored(val good: GoodId, val quantity: Int) : Action
     /** Pay the collector the whole debt, cash first then the bank. */
     data object PayCollector : Action
+    /** Close the day where you are: a day passes, and everything a day brings with it. */
+    data object EndDay : Action
 }
 
 enum class Rejection {
@@ -119,6 +121,8 @@ object Game {
                 Rejection.NOT_ENOUGH_CASH
             else -> null
         }
+        // A day can always be ended: what it costs lands on the debt if the pocket is dry.
+        Action.EndDay -> null
     }
 
     fun apply(state: RunState, action: Action): Outcome {
@@ -130,16 +134,20 @@ object Game {
         val (landed, rumourEvents) = landingRumours(rolled)
         rolled = landed
         events += rumourEvents
-        if (action is Action.Travel) {
-            repeat(rolled.day - state.day) {
+        // Only days that pass roll the dice: each rail day rolls the road's table, and
+        // ending the day rolls the town's. Errands are quiet.
+        when (action) {
+            is Action.Travel -> repeat(rolled.day - state.day) {
                 val (next, event) = roll(rolled, onTheRails = true)
                 rolled = next
                 event?.let(events::add)
             }
-        } else {
-            val (next, event) = roll(rolled, onTheRails = false)
-            rolled = next
-            event?.let(events::add)
+            Action.EndDay -> {
+                val (next, event) = roll(rolled, onTheRails = false)
+                rolled = next
+                event?.let(events::add)
+            }
+            else -> {}
         }
         return Outcome.Done(rolled, events)
     }
@@ -158,8 +166,29 @@ object Game {
     // --- The moves, no dice ---
 
     /**
-     * Every move takes your day: food and lodging at the city you end it in. What cash
-     * cannot cover lands on the sahukar debt — and its interest — like unpaid rent.
+     * Everything a day that passes brings: the date moves, debt and savings grow their
+     * day's interest, the godowns bill their rent, old news and saturation fade a step,
+     * and the city you end it in bills your keep.
+     */
+    private fun passDay(state: RunState, days: Int): RunState =
+        chargingLiving(
+            chargingRent(
+                state.copy(
+                    day = state.day + days,
+                    debtRupees = state.debtRupees.withInterest(GameConstants.SAHUKAR_DAILY_INTEREST, days),
+                    bankRupees = state.bankRupees.withInterest(GameConstants.BANK_DAILY_INTEREST, days),
+                    priceShifts = state.priceShifts
+                        .map { it.copy(basisPoints = (it.basisPoints * GameConstants.PRICE_SHIFT_DAILY_DECAY.pow(days)).toInt()) }
+                        .filter { kotlin.math.abs(it.basisPoints) >= GameConstants.PRICE_SHIFT_MIN_BP },
+                ),
+                days,
+            ),
+            days,
+        )
+
+    /**
+     * Food and lodging at the city you end the day in, per day passed. What cash cannot
+     * cover lands on the sahukar debt — and its interest — like unpaid rent.
      */
     private fun chargingLiving(state: RunState, days: Int): RunState {
         val cost = state.livingCostPerDay * days
@@ -172,17 +201,7 @@ object Game {
         )
     }
 
-    private fun applyMove(state: RunState, action: Action): RunState {
-        val moved = performMove(state, action)
-        // A trip lives at the destination's rate for each rail day; any other move takes
-        // one day of living where you are — except the collector's visit, which settled
-        // the day's keep inside the payment itself.
-        return if (action is Action.Travel || action is Action.PayCollector) {
-            moved
-        } else {
-            chargingLiving(moved, 1)
-        }
-    }
+    private fun applyMove(state: RunState, action: Action): RunState = performMove(state, action)
 
     private fun performMove(state: RunState, action: Action): RunState = when (action) {
         is Action.Buy -> {
@@ -202,25 +221,10 @@ object Game {
                 holdings = if (left > 0) moved.holdings + (action.good to left) else moved.holdings - action.good,
             )
         }
-        is Action.Travel -> {
-            val days = RailNetwork.travelDays(state.city, action.to)
-            // Every day on the rails the debt grows heavier, the savings a little richer,
-            // the godowns bill their rent, the destination bills your keep, and old news
-            // and saturation fade a step further.
-            val moved = chargingRent(
-                state.copy(
-                    city = action.to,
-                    day = state.day + days,
-                    debtRupees = state.debtRupees.withInterest(GameConstants.SAHUKAR_DAILY_INTEREST, days),
-                    bankRupees = state.bankRupees.withInterest(GameConstants.BANK_DAILY_INTEREST, days),
-                    priceShifts = state.priceShifts
-                        .map { it.copy(basisPoints = (it.basisPoints * GameConstants.PRICE_SHIFT_DAILY_DECAY.pow(days)).toInt()) }
-                        .filter { kotlin.math.abs(it.basisPoints) >= GameConstants.PRICE_SHIFT_MIN_BP },
-                ),
-                days,
-            )
-            chargingLiving(moved, days)
-        }
+        is Action.Travel ->
+            // Every day on the rails is a day passed, lived at the destination's rate.
+            passDay(state.copy(city = action.to), RailNetwork.travelDays(state.city, action.to))
+        Action.EndDay -> passDay(state, 1)
         is Action.Borrow -> state.copy(
             // The loan starts the collector's clock: ten days to turn it into the money back.
             cashRupees = state.cashRupees + action.amountRupees,
@@ -340,7 +344,7 @@ object Game {
         val chance = if (onTheRails) {
             GameConstants.EVENT_CHANCE_PER_TRAVEL_DAY
         } else {
-            GameConstants.EVENT_CHANCE_PER_CITY_ACTION
+            GameConstants.EVENT_CHANCE_PER_CITY_DAY
         }
         if (random.nextDouble() >= chance) return rolled to null
         val event = drawEvent(rolled, onTheRails, random) ?: return rolled to null
@@ -435,19 +439,8 @@ object Game {
             state.copy(cashRupees = state.cashRupees - event.bribeRupees, holdings = seized)
         }
         is GameEvent.Bandh ->
-            // The extra day costs what a day costs: a day, a day's interest on both sides,
-            // a day's rent on whatever the godowns hold, and a day's keep where you're stuck.
-            chargingLiving(
-                chargingRent(
-                    state.copy(
-                        day = state.day + event.extraDays,
-                        debtRupees = state.debtRupees.withInterest(GameConstants.SAHUKAR_DAILY_INTEREST, event.extraDays),
-                        bankRupees = state.bankRupees.withInterest(GameConstants.BANK_DAILY_INTEREST, event.extraDays),
-                    ),
-                    event.extraDays,
-                ),
-                event.extraDays,
-            )
+            // Stranded days are days that pass like any other.
+            passDay(state, event.extraDays)
         is GameEvent.PriceSwing -> saturating(state, event.city, event.good, event.basisPoints)
         is GameEvent.RumourTip ->
             // A true rumour joins the waiting list; a dud was never anything but talk.

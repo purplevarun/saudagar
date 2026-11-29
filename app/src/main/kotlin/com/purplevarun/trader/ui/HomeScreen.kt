@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -12,18 +11,14 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
@@ -37,59 +32,52 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import com.purplevarun.trader.R
-import com.purplevarun.trader.engine.CityId
 import com.purplevarun.trader.engine.GameConstants
+import com.purplevarun.trader.engine.GoodId
 import com.purplevarun.trader.engine.RunState
 import java.util.Locale
 
 /**
- * The home screen: net worth, the rail map, and the market drawer.
+ * The home screen is the mandi: your standing on top, one row per good in the middle, and at
+ * the bottom the places every city has, then Travel — which opens the rail map — and End day,
+ * which is the other way a day passes. Trading here all day is free; waiting is what costs.
  *
- * Nothing here has a fixed pixel size. On a tall screen the header and map stack and scroll if
- * they must; on a wide or landscape screen the map sits beside the header. The market drawer is
- * always pinned to the bottom so it can never be scrolled out of reach.
+ * The goods list is the only part that scrolls, so the buttons and the places can never be
+ * pushed off screen.
  */
 @Composable
 fun HomeScreen(
     state: RunState,
-    onOpenMarket: () -> Unit,
-    onCityTap: (CityId) -> Unit,
-    onEndRun: () -> Unit,
+    onBuy: (GoodId) -> Unit,
+    onSell: (GoodId) -> Unit,
+    onExact: (GoodId) -> Unit,
     onOpenPlace: (Overlay) -> Unit,
+    onTravel: () -> Unit,
+    onEndDay: () -> Unit,
+    onEndRun: () -> Unit,
     modifier: Modifier = Modifier,
-    route: List<CityId> = emptyList(),
 ) {
     BoxWithConstraints(
         modifier
             .fillMaxSize()
             .background(UiColors.Paper)
-            .windowInsetsPadding(WindowInsets.safeDrawing),
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .testTag(TestTags.MARKET),
     ) {
-        val sideBySide = maxWidth >= UiDimens.SideBySideMinWidth || maxWidth > maxHeight
         val placesMaxHeight = maxHeight * UiDimens.PLACES_HEIGHT_FRACTION
-        if (sideBySide) {
-            Row(Modifier.fillMaxSize()) {
-                Column(Modifier.weight(1f).fillMaxHeight()) {
-                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                        Header(state, onEndRun)
-                    }
-                    MarketDrawer(state, onOpenMarket, onOpenPlace, placesMaxHeight)
+        Column(Modifier.fillMaxSize()) {
+            // Everything above the footer scrolls, so the places and the two ways out of
+            // the day stay pinned and can never be pushed off screen.
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                Header(state, onEndRun)
+                MandiHeader(state)
+                Divider()
+                for (good in GameConstants.GOODS) {
+                    MarketRow(state, good, onBuy, onSell, onExact)
+                    Divider()
                 }
-                RailMap(state.city, onCityTap, Modifier.weight(1f).fillMaxHeight(), route)
             }
-        } else {
-            Column(Modifier.fillMaxSize()) {
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                    Header(state, onEndRun)
-                    RailMap(
-                        state.city,
-                        onCityTap,
-                        Modifier.fillMaxWidth().aspectRatio(MapGeometry.ASPECT_RATIO),
-                        route,
-                    )
-                }
-                MarketDrawer(state, onOpenMarket, onOpenPlace, placesMaxHeight)
-            }
+            Footer(state, onOpenPlace, onTravel, onEndDay, placesMaxHeight)
         }
     }
 }
@@ -156,16 +144,17 @@ private fun Header(state: RunState, onEndRun: () -> Unit) {
 }
 
 /**
- * The drawer pinned to the bottom of the home screen: the city's mandi up top, and below
- * it the places every city has — the sahukar, the bank and the luggage shop — each a chip
- * that opens its own sheet.
+ * The strip pinned to the bottom of the mandi: the places every city has — the sahukar, the
+ * bank, the luggage shop, the godown — each a chip that opens its own sheet, and under them
+ * the two ways out of the day: Travel, which opens the map, and End day.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun MarketDrawer(
+private fun Footer(
     state: RunState,
-    onOpen: () -> Unit,
     onOpenPlace: (Overlay) -> Unit,
+    onTravel: () -> Unit,
+    onEndDay: () -> Unit,
     placesMaxHeight: Dp,
 ) {
     val shape = RoundedCornerShape(topStart = UiDimens.DrawerCorner, topEnd = UiDimens.DrawerCorner)
@@ -175,41 +164,10 @@ private fun MarketDrawer(
             .clip(shape)
             .background(UiColors.Panel)
             .border(UiDimens.DrawerBorder, UiColors.Line, shape)
-            .heightIn(min = UiDimens.MinTouchTarget)
             .padding(horizontal = UiDimens.ScreenPadding)
             .padding(top = UiDimens.DrawerPaddingTop, bottom = UiDimens.DrawerPaddingBottom),
     ) {
-        Box(
-            Modifier
-                .align(Alignment.CenterHorizontally)
-                .size(UiDimens.GrabHandleWidth, UiDimens.GrabHandleHeight)
-                .clip(CircleShape)
-                .background(UiColors.Mute.copy(alpha = UiType.GRAB_HANDLE_ALPHA)),
-        )
-        Spacer(Modifier.height(UiDimens.GrabHandleGap))
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .testTag(TestTags.MARKET_DRAWER)
-                .clip(RoundedCornerShape(UiDimens.ButtonCorner))
-                .clickable(
-                    onClickLabel = stringResource(R.string.open_market),
-                    role = Role.Button,
-                    onClick = onOpen,
-                )
-                .heightIn(min = UiDimens.MinTouchTarget),
-        ) {
-            BasicText(
-                text = stringResource(R.string.market_title, stringResource(cityNameRes(state.city))),
-                style = UiType.Title,
-            )
-            BasicText(
-                text = stringResource(R.string.market_hint, GameConstants.GOODS.size),
-                style = UiType.Body,
-            )
-        }
-        Spacer(Modifier.height(UiDimens.PlacesGapTop))
-        // Capped and scrolled inside, so a big text size can never push the drawer off screen.
+        // Capped and scrolled inside, so a big text size can never push the footer off screen.
         FlowRow(
             Modifier
                 .fillMaxWidth()
@@ -271,10 +229,24 @@ private fun MarketDrawer(
                 onClick = { onOpenPlace(Overlay.Godown) },
             )
         }
+        Spacer(Modifier.height(UiDimens.SheetActionsGap))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(UiDimens.ChipGap)) {
+            SecondaryButton(
+                text = stringResource(R.string.travel),
+                onClick = onTravel,
+                modifier = Modifier.weight(1f).testTag(TestTags.TRAVEL),
+            )
+            PrimaryButton(
+                text = stringResource(R.string.end_day),
+                enabled = true,
+                onClick = onEndDay,
+                modifier = Modifier.weight(1f).testTag(TestTags.END_DAY),
+            )
+        }
     }
 }
 
-/** One place in the drawer: its name and how you stand with it, small enough to sit in a row. */
+/** One place in the footer: its name and how you stand with it, small enough to sit in a row. */
 @Composable
 private fun PlaceChip(name: String, status: String, testTag: String, onClick: () -> Unit) {
     val shape = RoundedCornerShape(UiDimens.ButtonCorner)

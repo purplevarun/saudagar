@@ -1,23 +1,16 @@
 package com.purplevarun.trader.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,100 +24,48 @@ import com.purplevarun.trader.engine.Game
 import com.purplevarun.trader.engine.GameConstants
 import com.purplevarun.trader.engine.Good
 import com.purplevarun.trader.engine.GoodId
-import com.purplevarun.trader.engine.Outcome
 import com.purplevarun.trader.engine.RunState
 import kotlin.math.max
 
-/** The market of the city you are in: one row per good, with − to sell one and + to buy one. */
+/** The mandi's header: the city's name, its speciality, and today's biggest movers. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun MarketScreen(
-    state: RunState,
-    onBuy: (GoodId) -> Unit,
-    onSell: (GoodId) -> Unit,
-    onExact: (GoodId) -> Unit,
-    onClose: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun MandiHeader(state: RunState, modifier: Modifier = Modifier) {
     Column(
         modifier
-            .fillMaxSize()
-            .background(UiColors.Paper)
-            .windowInsetsPadding(WindowInsets.safeDrawing)
-            .testTag(TestTags.MARKET),
+            .fillMaxWidth()
+            .padding(horizontal = UiDimens.ScreenPadding)
+            .padding(top = UiDimens.BarPaddingTop, bottom = UiDimens.BarPaddingBottom),
+        verticalArrangement = Arrangement.spacedBy(UiDimens.BarLineGap),
     ) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = UiDimens.ScreenPadding)
-                .padding(top = UiDimens.BarPaddingTop, bottom = UiDimens.BarPaddingBottom),
-            verticalArrangement = Arrangement.spacedBy(UiDimens.BarLineGap),
-        ) {
-            FlowRow(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalArrangement = Arrangement.spacedBy(UiDimens.BarLineGap),
-            ) {
-                BasicText(
-                    text = stringResource(R.string.market_title, stringResource(cityNameRes(state.city))),
-                    style = UiType.Title,
-                    modifier = Modifier.align(Alignment.CenterVertically),
-                )
-                BasicText(
-                    text = stringResource(R.string.market_status, state.day, formatRupees(state.cashRupees)),
-                    style = UiType.Body,
-                    modifier = Modifier.align(Alignment.CenterVertically),
-                )
-            }
-            val speciality = GameConstants.specialityOf(state.city)
-            if (speciality != null) {
-                BasicText(
-                    text = stringResource(
-                        R.string.market_speciality,
-                        stringResource(goodNameRes(speciality)).lowercase(),
-                    ),
-                    style = UiType.Small,
-                )
-            }
-            val movers = state.movers().take(MOVERS_SHOWN)
-            if (movers.isNotEmpty()) {
-                BasicText(
-                    moversLine(movers),
-                    style = UiType.Small,
-                    modifier = Modifier.testTag(TestTags.MARKET_MOVERS),
-                )
-            }
-        }
-        Divider()
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            for (good in GameConstants.GOODS) {
-                MarketRow(state, good, onBuy, onSell, onExact)
-                Divider()
-            }
-        }
-        FlowRow(
-            Modifier
-                .fillMaxWidth()
-                .padding(start = UiDimens.ScreenPadding)
-                .padding(vertical = UiDimens.FooterPaddingVertical),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
+        BasicText(
+            text = stringResource(R.string.market_title, stringResource(cityNameRes(state.city))),
+            style = UiType.Title,
+        )
+        val speciality = GameConstants.specialityOf(state.city)
+        if (speciality != null) {
             BasicText(
-                text = stringResource(R.string.luggage, state.luggageUsed, state.luggageCapacity),
-                style = UiType.Body,
-                modifier = Modifier.align(Alignment.CenterVertically),
+                text = stringResource(
+                    R.string.market_speciality,
+                    stringResource(goodNameRes(speciality)).lowercase(),
+                ),
+                style = UiType.Small,
             )
-            TextButton(
-                text = stringResource(R.string.done),
-                onClick = onClose,
-                modifier = Modifier.testTag(TestTags.MARKET_DONE),
+        }
+        val movers = state.movers().take(MOVERS_SHOWN)
+        if (movers.isNotEmpty()) {
+            BasicText(
+                moversLine(movers),
+                style = UiType.Small,
+                modifier = Modifier.testTag(TestTags.MARKET_MOVERS),
             )
         }
     }
 }
 
+/** One good in the mandi: its name and how many you hold, against its price and − exact +. */
 @Composable
-private fun MarketRow(
+fun MarketRow(
     state: RunState,
     good: Good,
     onBuy: (GoodId) -> Unit,
