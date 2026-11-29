@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Cut a release: bump the version, run the suite, build the signed APK, tag, ship it.
+"""Cut a release: read the version, run the suite, build the signed APK, tag, ship it.
 
-    python scripts/release.py 1.2.3            # bump, test, build, tag v1.2.3, release
-    python scripts/release.py 1.2.3 --dry-run  # show the plan, change nothing
+    python scripts/release.py                    # release the version in .version
+    python scripts/release.py 2026.11.28.01      # write .version first, then release
+    python scripts/release.py --dry-run          # show the plan, change nothing
 
-The version lives in app/build.gradle.kts — the script rewrites versionCode and
-versionName there and commits the bump. versionCode is major*10000 + minor*100 +
-patch, so it rises with every semver bump (until a digit overflows; patch caps at 99,
-minor at 99). The release APK must be signed: signing needs release.keystore and
-keystore.properties at the repo root. Pushes main and the tag, then creates a GitHub
-release named after the version with saudagar-<version>.apk attached.
+Versions are YYYY.MM.DD.XX — the calendar date plus a per-day build counter that
+starts at 00 — matching the coins repo. .version is the source of truth: bump it
+before releasing (the argument form does it for you). versionCode is
+year*1000000 + month*10000 + day*100 + build, so it rises with every release.
+The release APK must be signed: signing needs release.keystore and
+keystore.properties at the repo root. Pushes main and the tag, then creates a
+GitHub release named after the version with saudagar-<version>.apk attached.
 """
 
 import argparse
@@ -20,6 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 GRADLE_FILE = ROOT / "app" / "build.gradle.kts"
+VERSION_FILE = ROOT / ".version"
 APK_BUILT = ROOT / "app" / "build" / "outputs" / "apk" / "release" / "app-release.apk"
 
 
@@ -40,17 +43,26 @@ def run(cmd, check=True, capture=False):
 
 
 def parse_version(text):
-    match = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", text)
+    match = re.fullmatch(r"(\d{4})\.(\d{2})\.(\d{2})\.(\d{2})", text)
     if not match:
-        sys.exit(f"version must be major.minor.patch, got {text!r}")
-    major, minor, patch = (int(part) for part in match.groups())
-    if minor > 99 or patch > 99:
-        sys.exit("minor and patch must stay under 100 — they each get two versionCode digits")
-    return major, minor, patch
+        sys.exit(f"version must be YYYY.MM.DD.XX, got {text!r}")
+    year, month, day, build = (int(part) for part in match.groups())
+    if not 1 <= month <= 12 or not 1 <= day <= 31 or build > 99:
+        sys.exit("bad date or build counter in version")
+    return year, month, day, build
 
 
-def version_code(major, minor, patch):
-    return major * 10_000 + minor * 100 + patch
+def version_code(year, month, day, build):
+    code = year * 1_000_000 + month * 10_000 + day * 100 + build
+    if code > 2_147_483_647:
+        sys.exit("computed versionCode overflows Android's range")
+    return code
+
+
+def file_version():
+    if not VERSION_FILE.exists():
+        sys.exit(f"no {VERSION_FILE.name} — create it as YYYY.MM.DD.XX or pass the version")
+    return VERSION_FILE.read_text().strip()
 
 
 def current_version():
@@ -63,6 +75,7 @@ def current_version():
 
 
 def bump_version(version, code):
+    VERSION_FILE.write_text(version + "\n")
     source = GRADLE_FILE.read_text()
     source = re.sub(r"versionCode = \d+", f"versionCode = {code}", source, count=1)
     source = re.sub(r'versionName = "[^"]+"', f'versionName = "{version}"', source, count=1)
@@ -120,7 +133,7 @@ def apk_is_signed(apk):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("version", help="major.minor.patch, e.g. 1.0.0")
+    parser.add_argument("version", nargs="?", help="YYYY.MM.DD.XX — written to .version first")
     parser.add_argument("--dry-run", action="store_true", help="show the plan and stop")
     parser.add_argument(
         "--allow-unsigned", action="store_true",
@@ -128,18 +141,22 @@ def main():
     )
     args = parser.parse_args()
 
-    major, minor, patch = parse_version(args.version)
-    code = version_code(major, minor, patch)
+    version = args.version or file_version()
+    year, month, day, build = parse_version(version)
+    code = version_code(year, month, day, build)
     old_code, old_name = current_version()
     if code <= old_code:
-        sys.exit(f"version {args.version} (code {code}) must beat the current {old_name} (code {old_code})")
+        sys.exit(f"version {version} (code {code}) must beat the current {old_name} (code {old_code})")
 
-    tag = f"v{args.version}"
+    tag = f"v{version}"
+    if run(["git", "rev-parse", "-q", "--verify", f"refs/tags/{tag}"],
+           check=False, capture=True).returncode == 0:
+        sys.exit(f"tag {tag} already exists — bump the build counter in .version")
     out_dir = ROOT / "build" / "releases"
-    apk = out_dir / f"saudagar-{args.version}.apk"
+    apk = out_dir / f"saudagar-{version}.apk"
     since = previous_tag()
     dirty = run(["git", "status", "--porcelain"], capture=True).stdout.strip()
-    print(f"plan: {old_name} (code {old_code}) -> {args.version} (code {code}), tag {tag}")
+    print(f"plan: {old_name} (code {old_code}) -> {version} (code {code}), tag {tag}")
     print(f"      apk -> {apk}, release on GitHub, notes since {since or 'the start'}")
     if args.dry_run:
         return
@@ -149,7 +166,7 @@ def main():
 
     print("\n== tests ==")
     run(["./gradlew", "test"])
-    bump_version(args.version, code)
+    bump_version(version, code)
     print("\n== build ==")
     run(["./gradlew", ":app:assembleRelease"])
     if not APK_BUILT.exists():
@@ -166,16 +183,16 @@ def main():
     apk.write_bytes(APK_BUILT.read_bytes())
 
     print("\n== tag and push ==")
-    run(["git", "add", str(GRADLE_FILE.relative_to(ROOT))])
-    run(["git", "commit", "-m", f"Saudagar {args.version}"])
+    run(["git", "add", str(GRADLE_FILE.relative_to(ROOT)), str(VERSION_FILE.relative_to(ROOT))])
+    run(["git", "commit", "-m", f"Saudagar {version}"])
     run(["git", "tag", tag])
     run(["git", "push", "origin", "main", tag])
 
     print("\n== GitHub release ==")
-    notes = release_notes(args.version, since)
+    notes = release_notes(version, since)
     run([
         "gh", "release", "create", tag, str(apk),
-        "--title", f"Saudagar {args.version}",
+        "--title", f"Saudagar {version}",
         "--notes", notes,
     ])
     print(f"\nshipped {tag} — {apk} is attached to the release and kept locally too")

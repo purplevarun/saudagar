@@ -47,9 +47,12 @@ can install an update.
 
 ## Releasing
 
-    python scripts/release.py 1.0.0   # bumps the version, tests, builds, tags, ships
+    python scripts/release.py            # releases the version in .version
+    python scripts/release.py 2026.11.29.01   # or write .version first, then release
 
-The script rewrites `versionCode`/`versionName` in `app/build.gradle.kts`, runs the full
-suite, builds and signature-checks the APK, tags `v1.0.0`, pushes, and attaches
-`saudagar-1.0.0.apk` to a GitHub release. Version codes are `major*10000 + minor*100 +
-patch`, so every semver bump also rises numerically.
+Versions are `YYYY.MM.DD.XX` — today's date plus a per-day build counter — in a `.version`
+file at the repo root. The script rewrites `versionCode`/`versionName` in
+`app/build.gradle.kts`, runs the full suite, builds and signature-checks the APK, tags
+`v<version>`, pushes, and attaches `saudagar-<version>.apk` to a GitHub release. Version
+codes are `year*1000000 + month*10000 + day*100 + build`, so every release rises
+numerically.
