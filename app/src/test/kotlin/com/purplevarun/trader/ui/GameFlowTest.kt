@@ -82,7 +82,7 @@ class GameFlowTest {
 
         // The mandi is home itself, and trading in town is free: the day and the keep stay put.
         compose.onNodeWithText("quintal · 1 held").assertExists()
-        compose.onNodeWithText("Cash ${formatRupees(10_000 - price)} · Debt ₹5,000").assertExists()
+        compose.onNodeWithText("Cash ${formatRupees(10_000 - price)} · Bank ₹0 · Debt ₹5,000").assertExists()
         compose.onNodeWithText("Day 1").assertExists()
     }
 
@@ -97,7 +97,7 @@ class GameFlowTest {
 
         // The buy nudged the price up and the sell sold at base: a rupee of market impact,
         // and two moves in town cost no keep.
-        compose.onNodeWithText("Cash ${formatRupees(9_999)} · Debt ₹5,000").assertExists()
+        compose.onNodeWithText("Cash ${formatRupees(9_999)} · Bank ₹0 · Debt ₹5,000").assertExists()
         compose.onNodeWithContentDescription("Sell one Cotton").assertIsNotEnabled()
     }
 
@@ -428,7 +428,7 @@ class GameFlowTest {
         ).fold(newRun.copy(debtRupees = 0, debtDueDay = 0)) { run, action ->
             (Game.apply(run, action) as Outcome.Done).state
         }
-        compose.onNodeWithText("Cash ${formatRupees(moved.cashRupees)} · Debt ₹10,800").assertExists()
+        compose.onNodeWithText("Cash ${formatRupees(moved.cashRupees)} · Bank ${formatRupees(moved.bankRupees)} · Debt ₹10,800").assertExists()
         compose.onNodeWithTag(TestTags.PLACE_BANK).performClick()
         compose.onNodeWithText("In the bank ₹10,100").assertExists()
     }
@@ -447,7 +447,7 @@ class GameFlowTest {
         settleEvents()
 
         compose.onNodeWithText("Trunk · 0 of 250 filled").assertExists()
-        compose.onNodeWithText("Cash ₹4,000 · Debt ₹5,000").assertExists()
+        compose.onNodeWithText("Cash ₹4,000 · Bank ₹0 · Debt ₹5,000").assertExists()
 
         compose.onNodeWithText("Close").performClick()
         compose.onNodeWithText("Trunk · 250").assertExists()
@@ -462,7 +462,7 @@ class GameFlowTest {
 
         // A day in town: the sahukar's 8% on the debt and a day's keep, no train needed.
         compose.onNodeWithText("Day 2").assertExists()
-        compose.onNodeWithText("Cash ₹9,880 · Debt ₹5,400").assertExists()
+        compose.onNodeWithText("Cash ₹9,880 · Bank ₹0 · Debt ₹5,400").assertExists()
     }
 
     @Test
@@ -518,7 +518,7 @@ class GameFlowTest {
 
         // Thirty onions at whatever the dump left the price at — the engine does the math.
         val cashed = Game.apply(parked, Action.SellStored(GoodId.ONIONS, 30)) as Outcome.Done
-        compose.onNodeWithText("Cash ${formatRupees(cashed.state.cashRupees)} · Debt ₹5,000").assertExists()
+        compose.onNodeWithText("Cash ${formatRupees(cashed.state.cashRupees)} · Bank ₹0 · Debt ₹5,000").assertExists()
     }
 
     @Test
@@ -533,7 +533,7 @@ class GameFlowTest {
 
         // One day on the rails at fifty a day for the goods sitting in Mumbai,
         // a day's keep in Delhi, the sahukar's 8% on the day besides.
-        compose.onNodeWithText("Cash ₹9,850 · Debt ₹5,400").assertExists()
+        compose.onNodeWithText("Cash ₹9,850 · Bank ₹0 · Debt ₹5,400").assertExists()
         compose.onNodeWithTag(TestTags.PLACE_GODOWN).performClick()
         compose.onNodeWithText("Nothing stored in this city.").assertExists()
     }
@@ -549,7 +549,7 @@ class GameFlowTest {
         compose.onNodeWithText("quintal · $bought held").assertExists()
         // The whole order pays the price it moved itself to — the engine does the math.
         val moved = Game.apply(newRun, Action.Buy(GoodId.ONIONS, bought)) as Outcome.Done
-        compose.onNodeWithText("Cash ${formatRupees(moved.state.cashRupees)} · Debt ₹5,000").assertExists()
+        compose.onNodeWithText("Cash ${formatRupees(moved.state.cashRupees)} · Bank ₹0 · Debt ₹5,000").assertExists()
     }
 
     @Test
@@ -562,7 +562,7 @@ class GameFlowTest {
 
         // Five onions gone at whatever the dump left the price at — the engine does the math.
         val moved = Game.apply(loaded, Action.Sell(GoodId.ONIONS, 5)) as Outcome.Done
-        compose.onNodeWithText("Cash ${formatRupees(moved.state.cashRupees)} · Debt ₹5,000").assertExists()
+        compose.onNodeWithText("Cash ${formatRupees(moved.state.cashRupees)} · Bank ₹0 · Debt ₹5,000").assertExists()
     }
 
     @Test

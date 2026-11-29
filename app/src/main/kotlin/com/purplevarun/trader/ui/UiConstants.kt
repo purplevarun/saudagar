@@ -253,7 +253,7 @@ object UiType {
 
 object TestTags {
     const val SCREEN = "screen"
-    const val NET_WORTH = "netWorth"
+    const val MONEY = "money"
     const val RAIL_MAP = "railMap"
     const val MARKET = "market"
     const val MARKET_MOVERS = "marketMovers"

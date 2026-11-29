@@ -4,10 +4,10 @@
     <string name="app_name">Saudagar</string>
 
     <!-- Home -->
-    <string name="net_worth_label">Net worth · %1$s</string>
+    <string name="money_label">in hand and in the bank · %1$s</string>
     <string name="date_format">%1$d %2$s %3$d</string>
     <string name="day_plain">Day %1$d</string>
-    <string name="cash_and_debt">Cash %1$s · Debt %2$s</string>
+    <string name="cash_bank_debt">Cash %1$s · Bank %2$s · Debt %3$s</string>
     <string name="lives_on">%1$s a day to live here</string>
     <string name="market_title">%1$s mandi</string>
     <string name="open_market">Back to the mandi</string>

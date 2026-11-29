@@ -79,8 +79,9 @@ fun EndScreen(run: RunState, ending: Ending, onNewRun: () -> Unit, modifier: Mod
             )
             BasicText(
                 text = stringResource(
-                    R.string.cash_and_debt,
+                    R.string.cash_bank_debt,
                     formatRupees(run.cashRupees),
+                    formatRupees(run.bankRupees),
                     formatRupees(run.debtRupees),
                 ),
                 style = UiType.Body,

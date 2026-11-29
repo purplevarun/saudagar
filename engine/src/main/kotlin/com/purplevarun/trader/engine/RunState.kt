@@ -73,6 +73,10 @@ data class RunState(
         .filter { (_, percent) -> percent != 0 }
         .sortedByDescending { (_, percent) -> abs(percent) }
 
+    /** What you hold in money, nothing more: the pocket plus the bank. Goods don't count. */
+    val moneyRupees: Long
+        get() = cashRupees + bankRupees
+
     /**
      * Cash, plus savings and everything owned, less debt. Carried goods are worth today's
      * local price; stashed goods are worth the price in the city they are stored in.

@@ -92,12 +92,12 @@ private fun Header(state: RunState, onEndRun: () -> Unit) {
             .padding(top = UiDimens.HeaderPaddingTop, bottom = UiDimens.HeaderPaddingBottom),
     ) {
         BasicText(
-            text = stringResource(R.string.net_worth_label, today).uppercase(Locale.ROOT),
+            text = stringResource(R.string.money_label, today).uppercase(Locale.ROOT),
             style = UiType.Overline,
         )
         BasicText(
-            text = formatRupees(state.netWorthRupees),
-            modifier = Modifier.fillMaxWidth().testTag(TestTags.NET_WORTH),
+            text = formatRupees(state.moneyRupees),
+            modifier = Modifier.fillMaxWidth().testTag(TestTags.MONEY),
             style = UiType.NetWorth,
             maxLines = 1,
             autoSize = TextAutoSize.StepBased(
@@ -125,8 +125,9 @@ private fun Header(state: RunState, onEndRun: () -> Unit) {
             }
             BasicText(
                 text = stringResource(
-                    R.string.cash_and_debt,
+                    R.string.cash_bank_debt,
                     formatRupees(state.cashRupees),
+                    formatRupees(state.bankRupees),
                     formatRupees(state.debtRupees),
                 ),
                 style = UiType.Body,
