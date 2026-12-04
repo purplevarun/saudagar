@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pre-API-26 launchers: paper square with the ₹ mark, same as the adaptive icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M0,0 L108,0 L108,108 L0,108 Z"
+        android:fillColor="#F2ECDC" />
+    <path
+        android:pathData="M38,32 L70,32 M38,42 L70,42 M46,42 L46,64 M46,42 C62,42 70,46 70,53 C70,60 62,64 46,64 M46,64 L64,86"
+        android:strokeColor="#241F15"
+        android:strokeWidth="7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>
