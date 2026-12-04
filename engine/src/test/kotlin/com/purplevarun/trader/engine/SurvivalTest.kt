@@ -24,7 +24,7 @@ class SurvivalTest {
     fun `an errand costs no keep — a day ended in a city costs a day's living there`() {
         val bought = done(Game.applyQuietly(start, Action.Buy(ONIONS, 1)))
         assertEquals(1, bought.day)
-        assertEquals(10_000 - bought.priceOf(ONIONS), bought.cashRupees)
+        assertEquals(5_000 - bought.priceOf(ONIONS), bought.cashRupees)
         val ended = done(Game.applyQuietly(bought, Action.EndDay))
         assertEquals(bought.cashRupees - start.livingCostPerDay, ended.cashRupees)
     }

@@ -236,12 +236,18 @@ X days and if u dont pay them back they will kill u."
   basmati, silk sarees, kesar — a later verification pass found each inside a plausible
   year-2000 range, but nothing citeable. Gold, cotton, masala (black pepper) and chai are
   sourced. Each is flagged `SOURCED` or `ESTIMATE` in `GameConstants.GOODS`.
-- **Tuning I chose, never confirmed by the user:** ₹10,000 starting cash, ₹5,000 debt, 100
+- **Tuning I chose, never confirmed by the user:** 100
   luggage slots with every unit taking one slot, the city price table and each good's
   volatility, the living-cost table (₹60–₹120/city), the ten-day collector clock, the ₹5,000
   survival loan, the ₹50,000 borrow cap, 500-unit godowns at ₹50/day, transport prices
   ₹6k/₹25k/₹90k. The balance pass (`e142d36`) tuned the spreads and transport prices against
   a bot simulation; the bands it asserts live in `BalanceTest`.
+- **The starting stake is the user's call, not a leftover:** ₹5,000 cash IS the sahukar's
+  loan — every rupee owed from day one, net worth zero. It replaced an earlier ₹10k-cash +
+  ₹5k-debt start the user called wrong logic; the new-run screen's `intro_story` line tells
+  the player the premise (loan, 8%/day, collector in ten). The economy is much harsher for
+  it — `BalanceTest`'s bands were retuned to match (broke is the common early ending ~57%,
+  ~96% still clear the day-11 collector, survivors snowball hard).
 - **The plan is fully built and v1.0.0 is released.** Signed APK verified installing over an
   existing copy (same signature, saved run intact). Vocabulary lives in `GLOSSARY.md`;
   the two load-bearing decisions are recorded in `docs/adr/`.

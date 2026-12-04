@@ -32,7 +32,7 @@ class EventsTest {
     @Test
     fun `a checkpost takes its bribe in cash`() {
         val after = Game.applyEvent(start, Checkpost(bribeRupees = 1_500, seizedGood = null, seizedUnits = 0))
-        assertEquals(8_500L, after.cashRupees)
+        assertEquals(3_500L, after.cashRupees)
         assertEquals(start.holdings, after.holdings)
     }
 

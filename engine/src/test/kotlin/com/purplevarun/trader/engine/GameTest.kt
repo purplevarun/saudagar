@@ -13,10 +13,10 @@ class GameTest {
     private val start = RunState.newRun(seed = 42)
 
     @Test
-    fun `a new run starts in Mumbai on day 1 with 10,000 cash, 5,000 debt and empty luggage`() {
+    fun `a new run starts in Mumbai on day 1 with the sahukar's 5,000 in hand and owing it all`() {
         assertEquals(CityId.MUMBAI, start.city)
         assertEquals(1, start.day)
-        assertEquals(10_000L, start.cashRupees)
+        assertEquals(5_000L, start.cashRupees)
         assertEquals(5_000L, start.debtRupees)
         assertEquals(0, start.luggageUsed)
         assertEquals(100, start.luggageCapacity)
@@ -27,7 +27,7 @@ class GameTest {
         val after = done(Game.applyQuietly(start, Action.Buy(ONIONS, 3)))
         // The order nudged the price up a touch and the goods were charged at the moved
         // price; trading takes no day and costs no keep — only travel and End day do.
-        assertEquals(10_000L - 3 * after.priceOf(ONIONS), after.cashRupees)
+        assertEquals(5_000L - 3 * after.priceOf(ONIONS), after.cashRupees)
         assertEquals(1, after.day)
         assertEquals(3, after.held(ONIONS))
         assertEquals(3, after.luggageUsed)
@@ -39,8 +39,8 @@ class GameTest {
         val sold = done(Game.applyQuietly(bought, Action.Sell(COTTON, 2)))
         // The buy pushed the price up and the sell pulled it back: the spread is the
         // market's cut, and the day never moved so living was never billed.
-        assertTrue(sold.cashRupees < 10_000)
-        assertTrue(sold.cashRupees >= 10_000 - bought.priceOf(COTTON))
+        assertTrue(sold.cashRupees < 5_000)
+        assertTrue(sold.cashRupees >= 5_000 - bought.priceOf(COTTON))
         assertEquals(1, sold.day)
         assertEquals(0, sold.held(COTTON))
         assertFalse("nothing left of a good means it is not listed at all", COTTON in sold.holdings)
@@ -48,16 +48,16 @@ class GameTest {
 
     @Test
     fun `buying changes net worth only by the market's spread`() {
-        val loaded = done(Game.applyQuietly(start, Action.Buy(COTTON, 4)))
-        assertEquals(5_000L, start.netWorthRupees)
-        assertTrue(loaded.netWorthRupees <= 5_000L)
+        val loaded = done(Game.applyQuietly(start, Action.Buy(ONIONS, 4)))
+        assertEquals(0L, start.netWorthRupees)
+        assertTrue(loaded.netWorthRupees <= 0L)
     }
 
     @Test
     fun `ending the day takes the day and bills the city's keep`() {
         val after = done(Game.applyQuietly(start, Action.EndDay))
         assertEquals(2, after.day)
-        assertEquals(10_000L - start.livingCostPerDay, after.cashRupees)
+        assertEquals(5_000L - start.livingCostPerDay, after.cashRupees)
     }
 
     @Test

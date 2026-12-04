@@ -24,6 +24,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.purplevarun.trader.BestRun
 import com.purplevarun.trader.R
+import com.purplevarun.trader.engine.GameConstants
 
 /**
  * Where a run begins: the best runs so far and a start button. Every run is endless —
@@ -57,6 +58,16 @@ fun NewRunScreen(bestRuns: List<BestRun>, onStart: () -> Unit, modifier: Modifie
             )
             Spacer(Modifier.height(UiDimens.OptionRowGap))
             BasicText(stringResource(R.string.new_run_subtitle), style = UiType.Body)
+            Spacer(Modifier.height(UiDimens.SheetLineGap))
+            BasicText(
+                text = stringResource(
+                    R.string.intro_story,
+                    formatRupees(GameConstants.STARTING_CASH_RUPEES),
+                    (GameConstants.SAHUKAR_DAILY_INTEREST * 100).toInt(),
+                    GameConstants.COLLECTOR_AFTER_DAYS,
+                ),
+                style = UiType.Body,
+            )
             Spacer(Modifier.height(UiDimens.SectionGap))
             BasicText(stringResource(R.string.best_runs_title), style = UiType.Title)
             Spacer(Modifier.height(UiDimens.OptionRowGap))

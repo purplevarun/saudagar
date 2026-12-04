@@ -73,25 +73,26 @@ class BalanceTest {
         println("days lasted: p10 ${days.p(10)}, median ${days.p(50)}, p90 ${days.p(90)}")
         if (TRACE_ONE) traceRun(1L * 97_531L)
 
-        // The tuned feel, pinned loosely: decent play usually clears the first collector,
-        // rarely starves outright, grows at a running pace — and the top rank stays a
-        // horizon, not a routine day-60 landing.
+        // The tuned feel, pinned loosely: the opening is a knife's edge — every rupee is
+        // the sahukar's and keep bleeds a thin stake dry, so broke is the common early
+        // ending. But the first collector should still be survivable and a solid share of
+        // runs should end ahead — and the top rank stays a horizon, not a routine landing.
         assertTrue(
             "decent play should mostly survive the first collector (${survivedFirstCollector}/$RUNS did)",
             survivedFirstCollector >= RUNS * 80 / 100,
         )
         assertTrue(
-            "broke should be a real but uncommon ending ($brokeDeaths/$RUNS)",
-            brokeDeaths <= RUNS * 15 / 100,
+            "broke should be the common early ending, not the only one ($brokeDeaths/$RUNS)",
+            brokeDeaths <= RUNS * 65 / 100,
         )
         assertTrue(
-            "most decent play should end ahead ($thriving/$RUNS thriving)",
-            thriving >= RUNS * 60 / 100,
+            "a solid share of runs should still end ahead ($thriving/$RUNS thriving)",
+            thriving >= RUNS * 30 / 100,
         )
-        val medianFinal = finalWorths.p(50)
+        val medianSurvivorWorth = runs.mapNotNull { it.worthAtDay[HORIZON_DAY] }.sorted().p(50)
         assertTrue(
-            "a median day-60 run should sit between dukandaar and seth (${money(medianFinal)})",
-            medianFinal in 100_000..2_000_000,
+            "a median day-60 survivor should sit between dukandaar and seth (${money(medianSurvivorWorth)})",
+            medianSurvivorWorth in 100_000..2_000_000,
         )
         val crorepatis = ranks[RankId.CROREPATI] ?: 0
         assertTrue(

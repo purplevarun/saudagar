@@ -52,7 +52,8 @@ object GameConstants {
 
     // A new run
     val STARTING_CITY = CityId.MUMBAI
-    const val STARTING_CASH_RUPEES = 10_000L
+    /** Every rupee of the opening stake is the sahukar's — you start owning nothing. */
+    const val STARTING_CASH_RUPEES = 5_000L
     const val STARTING_DEBT_RUPEES = 5_000L
     val STARTING_TRANSPORT = TransportId.JHOLA
 

@@ -145,6 +145,7 @@
 
     <!-- New run -->
     <string name="new_run_subtitle">No last day — just you, the rails and the sahukar.</string>
+    <string name="intro_story">You lost everything somewhere else — the sahukar doesn\'t ask how. He lends you %1$s at %2$d%% a day, and his man comes to collect in %3$d days. Trade, travel, stay ahead.</string>
     <string name="start_the_run">Start the run</string>
     <string name="best_runs_title">Best runs</string>
     <string name="best_run_line">%1$s · %2$s · %3$s</string>

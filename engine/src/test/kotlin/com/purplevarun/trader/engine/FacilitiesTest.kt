@@ -17,7 +17,7 @@ class FacilitiesTest {
     @Test
     fun `borrowing puts money in your pocket and the same on your debt`() {
         val after = done(Game.applyQuietly(debtFree, Action.Borrow(2_000)))
-        assertEquals(12_000L, after.cashRupees)
+        assertEquals(7_000L, after.cashRupees)
         assertEquals(2_000L, after.debtRupees)
         assertEquals(debtFree.netWorthRupees, after.netWorthRupees)
     }
@@ -25,7 +25,7 @@ class FacilitiesTest {
     @Test
     fun `repaying takes cash off you and debt off the books`() {
         val after = done(Game.applyQuietly(start, Action.Repay(3_000)))
-        assertEquals(7_000L, after.cashRupees)
+        assertEquals(2_000L, after.cashRupees)
         assertEquals(2_000L, after.debtRupees)
     }
 
@@ -39,11 +39,11 @@ class FacilitiesTest {
     @Test
     fun `a deposit moves cash into the bank and a withdrawal brings it back`() {
         val saved = done(Game.applyQuietly(start, Action.Deposit(4_000)))
-        assertEquals(6_000L, saved.cashRupees)
+        assertEquals(1_000L, saved.cashRupees)
         assertEquals(4_000L, saved.bankRupees)
 
         val back = done(Game.applyQuietly(saved, Action.Withdraw(1_500)))
-        assertEquals(7_500L, back.cashRupees)
+        assertEquals(2_500L, back.cashRupees)
         assertEquals(2_500L, back.bankRupees)
     }
 
@@ -74,24 +74,25 @@ class FacilitiesTest {
 
     @Test
     fun `the bank pays 1 percent on deposits for every travel day`() {
-        val saved = done(Game.applyQuietly(start, Action.Deposit(10_000)))
+        val saved = done(Game.applyQuietly(start, Action.Deposit(5_000)))
         val day2 = done(Game.applyQuietly(saved, Action.Travel(CityId.DELHI)))
-        assertEquals(10_100L, day2.bankRupees)
+        assertEquals(5_050L, day2.bankRupees)
 
         val day4 = done(Game.applyQuietly(day2.copy(city = CityId.MUMBAI), Action.Travel(CityId.SRINAGAR)))
-        assertEquals(10_303L, day4.bankRupees)
+        assertEquals(5_152L, day4.bankRupees)
     }
 
     @Test
     fun `saved money counts toward net worth`() {
-        val saved = done(Game.applyQuietly(start, Action.Deposit(10_000)))
+        val saved = done(Game.applyQuietly(start, Action.Deposit(1_000)))
         // Nothing gained, nothing lost: an errand, not a day.
         assertEquals(start.netWorthRupees, saved.netWorthRupees)
     }
 
     @Test
     fun `a better transport costs its price and raises the luggage`() {
-        val after = done(Game.applyQuietly(start, Action.BuyTransport(TransportId.TRUNK)))
+        val flush = start.copy(cashRupees = 10_000)
+        val after = done(Game.applyQuietly(flush, Action.BuyTransport(TransportId.TRUNK)))
         assertEquals(
             10_000L - GameConstants.transport(TransportId.TRUNK).priceRupees,
             after.cashRupees,
@@ -103,7 +104,7 @@ class FacilitiesTest {
     @Test
     fun `you cannot buy a transport that holds no more than yours`() {
         rejected(Rejection.NOT_AN_UPGRADE, Game.applyQuietly(start, Action.BuyTransport(TransportId.JHOLA)))
-        val trunked = done(Game.applyQuietly(start, Action.BuyTransport(TransportId.TRUNK)))
+        val trunked = done(Game.applyQuietly(start.copy(cashRupees = 10_000), Action.BuyTransport(TransportId.TRUNK)))
         rejected(Rejection.NOT_AN_UPGRADE, Game.applyQuietly(trunked, Action.BuyTransport(TransportId.TRUNK)))
     }
 
