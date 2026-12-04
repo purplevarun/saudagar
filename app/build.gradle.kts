@@ -21,8 +21,8 @@ android {
         applicationId = "com.purplevarun.trader"
         minSdk = 24
         targetSdk = 36
-        versionCode = 2026112900
-        versionName = "2026.11.29.00"
+        versionCode = 2026120400
+        versionName = "2026.12.04.00"
     }
 
     signingConfigs {
