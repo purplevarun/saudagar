@@ -98,8 +98,8 @@ class GodownsTest {
         )
         val after = done(Game.applyQuietly(parked, Action.Travel(DELHI)))
         assertEquals(0, after.cashRupees)
-        // A day's 8% on 5,000, plus the unpaid 80 rent and 100 keep.
-        assertEquals(5_400 + 80 + after.livingCostPerDay, after.debtRupees)
+        // A day's sahukar rate on 5,000, plus the unpaid 80 rent and 100 keep.
+        assertEquals(5_150 + 80 + after.livingCostPerDay, after.debtRupees)
     }
 
     @Test

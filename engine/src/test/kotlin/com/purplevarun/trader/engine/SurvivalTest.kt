@@ -34,7 +34,7 @@ class SurvivalTest {
         val after = done(Game.applyQuietly(start, Action.Travel(DELHI)))
         // One rail day at Delhi's rate, and the day's interest besides.
         assertEquals(start.cashRupees - after.livingCostPerDay, after.cashRupees)
-        assertEquals(5_400, after.debtRupees)
+        assertEquals(5_150, after.debtRupees)
     }
 
     @Test
@@ -117,7 +117,7 @@ class SurvivalTest {
         val held = Game.applyEvent(start, GameEvent.Bandh(extraDays = 1))
         // The extra day: a day's living at the city you're in, a day's interest.
         assertEquals(start.cashRupees - start.livingCostPerDay, held.cashRupees)
-        assertEquals(5_400, held.debtRupees)
+        assertEquals(5_150, held.debtRupees)
     }
 
     @Test

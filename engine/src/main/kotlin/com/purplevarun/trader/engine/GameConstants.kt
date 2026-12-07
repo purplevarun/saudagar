@@ -59,7 +59,7 @@ object GameConstants {
 
     // The facilities, in every city
     /** What the sahukar adds to a debt each day that passes. */
-    const val SAHUKAR_DAILY_INTEREST = 0.08
+    const val SAHUKAR_DAILY_INTEREST = 0.03
     /** What the bank adds to savings each day that passes. */
     const val BANK_DAILY_INTEREST = 0.01
     /** The amounts the facility sheets offer, one tap at a time. */
@@ -127,21 +127,22 @@ object GameConstants {
     val GODOWN_STEPS_UNITS = listOf(1, 10)
 
     /**
-     * Base prices at year-2000 rupee levels, per trade unit.
-     * SOURCED: cotton (2000-01 support price, RBI and Economic Survey), masala (black pepper,
-     * about Rs 215/kg in 1999-2000), gold (Rs 4,300 to 4,800 per 10 g in 2000, RBI), chai
-     * (Calcutta auction averages ran about Rs 60 to 103/kg through 2000, Tea Board figures).
-     * ESTIMATE: no year-2000 source found; plausible but unverified.
+     * Base prices per trade unit, tuned down from year-2000 levels so the sahukar's
+     * ₹5,000 buys into most goods — the real figures priced the opening stake out of
+     * half the mandi. Sourced anchors were found for cotton, masala (black pepper),
+     * chai and gold (Rs 4,300 to 4,800 per 10 g in 2000); gold alone keeps its
+     * sourced level and so stays marked SOURCED, the others scaled down to ESTIMATE.
+     * Silk, kesar and gold are the ladder's top — bought once a run is rolling.
      * Volatility is game tuning, not history: onions were notoriously jumpy, gold barely moved.
      */
     val GOODS: List<Good> = listOf(
-        Good(GoodId.ONIONS, TradeUnit.QUINTAL, 400, PriceBasis.ESTIMATE, volatility = 0.45),
-        Good(GoodId.COTTON, TradeUnit.QUINTAL, 1_825, PriceBasis.SOURCED, volatility = 0.15),
-        Good(GoodId.BASMATI, TradeUnit.QUINTAL, 3_000, PriceBasis.ESTIMATE, volatility = 0.15),
-        Good(GoodId.CHAI, TradeUnit.QUINTAL, 6_500, PriceBasis.SOURCED, volatility = 0.2),
-        Good(GoodId.MASALA, TradeUnit.QUINTAL, 21_500, PriceBasis.SOURCED, volatility = 0.25),
-        Good(GoodId.SILK_SAREES, TradeUnit.BUNDLE_OF_TEN, 25_000, PriceBasis.ESTIMATE, volatility = 0.2),
-        Good(GoodId.KESAR, TradeUnit.KILOGRAM, 40_000, PriceBasis.ESTIMATE, volatility = 0.3),
+        Good(GoodId.ONIONS, TradeUnit.QUINTAL, 300, PriceBasis.ESTIMATE, volatility = 0.45),
+        Good(GoodId.COTTON, TradeUnit.QUINTAL, 1_200, PriceBasis.ESTIMATE, volatility = 0.15),
+        Good(GoodId.BASMATI, TradeUnit.QUINTAL, 1_800, PriceBasis.ESTIMATE, volatility = 0.15),
+        Good(GoodId.CHAI, TradeUnit.QUINTAL, 2_400, PriceBasis.ESTIMATE, volatility = 0.2),
+        Good(GoodId.MASALA, TradeUnit.QUINTAL, 3_200, PriceBasis.ESTIMATE, volatility = 0.25),
+        Good(GoodId.SILK_SAREES, TradeUnit.BUNDLE_OF_TEN, 9_000, PriceBasis.ESTIMATE, volatility = 0.2),
+        Good(GoodId.KESAR, TradeUnit.KILOGRAM, 18_000, PriceBasis.ESTIMATE, volatility = 0.3),
         Good(GoodId.GOLD, TradeUnit.HUNDRED_GRAMS, 45_000, PriceBasis.SOURCED, volatility = 0.06),
     )
 

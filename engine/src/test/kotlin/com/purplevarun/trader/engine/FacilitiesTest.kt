@@ -63,13 +63,13 @@ class FacilitiesTest {
     }
 
     @Test
-    fun `the sahukar charges 8 percent on every day the train takes`() {
+    fun `the sahukar charges his rate on every day the train takes`() {
         val indebted = done(Game.applyQuietly(debtFree, Action.Borrow(10_000)))
         val day2 = done(Game.applyQuietly(indebted, Action.Travel(CityId.DELHI)))
-        assertEquals(10_000L * 108 / 100, day2.debtRupees)
+        assertEquals(10_000L * 103 / 100, day2.debtRupees)
 
         val day4 = done(Game.applyQuietly(day2.copy(city = CityId.MUMBAI), Action.Travel(CityId.SRINAGAR)))
-        assertEquals(12_597L, day4.debtRupees)
+        assertEquals(10_927L, day4.debtRupees)
     }
 
     @Test

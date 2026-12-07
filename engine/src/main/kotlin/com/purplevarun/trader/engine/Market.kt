@@ -4,6 +4,9 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
+/** One daily tip: the good, the city, and tomorrow's seeded move as a whole percentage. */
+data class MarketTip(val city: CityId, val good: GoodId, val percent: Int)
+
 /** Today's price of every good in every city, worked out from the run's seed so it never needs storing. */
 object Market {
 
@@ -21,6 +24,24 @@ object Market {
         val today = price(seed, day, city, good)
         val yesterday = price(seed, day - 1, city, good)
         return ((today - yesterday) * 100.0 / yesterday).roundToInt()
+    }
+
+    /**
+     * The day's talk: whichever (city, good) the seeded wobble moves most tomorrow —
+     * direction and size included. True of the base drift every time; landed events
+     * can still falsify it. Word in the mandi, not a promise.
+     */
+    fun tipOfDay(seed: Long, day: Int): MarketTip {
+        var best = MarketTip(CityId.entries.first(), GoodId.entries.first(), 0)
+        for (city in CityId.entries) {
+            for (good in GoodId.entries) {
+                val percent = changePercent(seed, day + 1, city, good)
+                if (kotlin.math.abs(percent) > kotlin.math.abs(best.percent)) {
+                    best = MarketTip(city, good, percent)
+                }
+            }
+        }
+        return best
     }
 
     /**

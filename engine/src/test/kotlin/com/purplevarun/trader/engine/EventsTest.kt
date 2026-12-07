@@ -49,7 +49,7 @@ class EventsTest {
         val state = start.copy(bankRupees = 10_000)
         val after = Game.applyEvent(state, Bandh(extraDays = 1))
         assertEquals(state.day + 1, after.day)
-        assertEquals(state.debtRupees * 108 / 100, after.debtRupees)
+        assertEquals(state.debtRupees * 103 / 100, after.debtRupees)
         assertEquals(10_100L, after.bankRupees)
     }
 

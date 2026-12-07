@@ -205,7 +205,7 @@ class GameFlowTest {
         start(run = null)
 
         compose.onNodeWithTag(TestTags.NEW_RUN_SCREEN).assertExists()
-        compose.onNodeWithText("He lends you ₹5,000 at 8% a day", substring = true).assertExists()
+        compose.onNodeWithText("He lends you ₹5,000 at 3% a day", substring = true).assertExists()
         compose.onNodeWithText("No finished runs yet.").assertExists()
     }
 
@@ -423,7 +423,7 @@ class GameFlowTest {
         compose.onNodeWithTag(TestTags.BOARD_TRAIN).performClick()
         settleEvents()
 
-        // One day on the rails: the sahukar's 8%, the bank's 1%, a day's keep in Delhi,
+        // One day on the rails: the sahukar's rate, the bank's 1%, a day's keep in Delhi,
         // and whatever the rails charged on the way — the engine does the math.
         val moved = listOf(
             Action.Borrow(10_000),
@@ -432,7 +432,7 @@ class GameFlowTest {
         ).fold(newRun.copy(debtRupees = 0, debtDueDay = 0)) { run, action ->
             (Game.apply(run, action) as Outcome.Done).state
         }
-        compose.onNodeWithText("Cash ${formatRupees(moved.cashRupees)} · Bank ${formatRupees(moved.bankRupees)} · Debt ₹10,800").assertExists()
+        compose.onNodeWithText("Cash ${formatRupees(moved.cashRupees)} · Bank ${formatRupees(moved.bankRupees)} · Debt ${formatRupees(moved.debtRupees)}").assertExists()
         compose.onNodeWithTag(TestTags.PLACE_BANK).performClick()
         compose.onNodeWithText("In the bank ₹10,100").assertExists()
     }
@@ -464,9 +464,9 @@ class GameFlowTest {
         compose.onNodeWithTag(TestTags.END_DAY).performClick()
         settleEvents()
 
-        // A day in town: the sahukar's 8% on the debt and a day's keep, no train needed.
+        // A day in town: the sahukar's rate on the debt and a day's keep, no train needed.
         compose.onNodeWithText("Day 2").assertExists()
-        compose.onNodeWithText("Cash ₹4,880 · Bank ₹0 · Debt ₹5,400").assertExists()
+        compose.onNodeWithText("Cash ₹4,880 · Bank ₹0 · Debt ₹5,150").assertExists()
     }
 
     @Test
@@ -536,8 +536,8 @@ class GameFlowTest {
         settleEvents()
 
         // One day on the rails at fifty a day for the goods sitting in Mumbai,
-        // a day's keep in Delhi, the sahukar's 8% on the day besides.
-        compose.onNodeWithText("Cash ₹4,850 · Bank ₹0 · Debt ₹5,400").assertExists()
+        // a day's keep in Delhi, the sahukar's rate on the day besides.
+        compose.onNodeWithText("Cash ₹4,850 · Bank ₹0 · Debt ₹5,150").assertExists()
         compose.onNodeWithTag(TestTags.PLACE_GODOWN).performClick()
         compose.onNodeWithText("Nothing stored in this city.").assertExists()
     }
@@ -613,6 +613,8 @@ class GameFlowTest {
         // movers tick beside it.
         compose.onNodeWithText("the cheap buy here: onions").assertExists()
         compose.onNodeWithTag(TestTags.MARKET_MOVERS).assertExists()
+        compose.onNodeWithTag(TestTags.MANDI_WORD).assertExists()
+        compose.onNodeWithText("tomorrow", substring = true).assertExists()
     }
 
     @Test

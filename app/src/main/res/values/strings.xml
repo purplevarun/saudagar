@@ -60,7 +60,7 @@
     <string name="withdraw_all">Withdraw all (%1$s)</string>
 
     <!-- Sahukar -->
-    <string name="sahukar_blurb">8% a day on what you owe, added for every day the train takes.</string>
+    <string name="sahukar_blurb">%1$d%% a day on what you owe, for every day that passes.</string>
     <string name="you_owe">You owe %1$s</string>
     <string name="you_owe_nothing">You owe nothing.</string>
 
@@ -112,6 +112,8 @@
 
     <!-- The market header: what the city is known for, and what moved -->
     <string name="market_speciality">the cheap buy here: %1$s</string>
+    <string name="mandi_word_up">the word: %1$s may run dear in %2$s tomorrow</string>
+    <string name="mandi_word_down">the word: %1$s may run cheap in %2$s tomorrow</string>
     <string name="mover_up">▲ %1$s %2$d%%</string>
     <string name="mover_down">▼ %1$s %2$d%%</string>
 

@@ -24,6 +24,7 @@ import com.purplevarun.trader.engine.Game
 import com.purplevarun.trader.engine.GameConstants
 import com.purplevarun.trader.engine.Good
 import com.purplevarun.trader.engine.GoodId
+import com.purplevarun.trader.engine.Market
 import com.purplevarun.trader.engine.RunState
 import kotlin.math.max
 
@@ -58,6 +59,18 @@ fun MandiHeader(state: RunState, modifier: Modifier = Modifier) {
                 moversLine(movers),
                 style = UiType.Small,
                 modifier = Modifier.testTag(TestTags.MARKET_MOVERS),
+            )
+        }
+        val tip = Market.tipOfDay(state.seed, state.day)
+        if (tip.percent != 0) {
+            BasicText(
+                text = stringResource(
+                    if (tip.percent > 0) R.string.mandi_word_up else R.string.mandi_word_down,
+                    stringResource(goodNameRes(tip.good)).lowercase(),
+                    stringResource(cityNameRes(tip.city)).lowercase(),
+                ),
+                style = UiType.Small,
+                modifier = Modifier.testTag(TestTags.MANDI_WORD),
             )
         }
     }

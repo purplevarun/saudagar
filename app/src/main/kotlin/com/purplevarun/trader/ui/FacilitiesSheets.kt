@@ -51,7 +51,13 @@ fun SahukarSheet(
                 },
             )
             Spacer(Modifier.height(UiDimens.SheetLineGap))
-            BasicText(stringResource(R.string.sahukar_blurb), style = UiType.Body)
+            BasicText(
+                stringResource(
+                    R.string.sahukar_blurb,
+                    (GameConstants.SAHUKAR_DAILY_INTEREST * 100).toInt(),
+                ),
+                style = UiType.Body,
+            )
             Spacer(Modifier.height(UiDimens.SheetLineGap))
             BasicText(
                 stringResource(R.string.cash_you_carry, formatRupees(state.cashRupees)),

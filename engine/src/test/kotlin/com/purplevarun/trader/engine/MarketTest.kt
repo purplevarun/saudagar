@@ -30,6 +30,18 @@ class MarketTest {
     }
 
     @Test
+    fun `the tip names tomorrow's biggest mover and its real direction`() {
+        val tip = Market.tipOfDay(7, 4)
+        val biggest = CityId.entries
+            .flatMap { city -> GoodId.entries.map { city to it } }
+            .maxByOrNull { kotlin.math.abs(Market.changePercent(7, 5, it.first, it.second)) }!!
+        assertEquals(biggest.first, tip.city)
+        assertEquals(biggest.second, tip.good)
+        assertEquals(Market.changePercent(7, 5, tip.city, tip.good), tip.percent)
+        assertEquals(Market.tipOfDay(7, 4), tip)
+    }
+
+    @Test
     fun `gold is steady and onions swing wildly`() {
         val days = 1..200
         val gold = days.map { Market.price(3, it, CityId.DELHI, GoodId.GOLD) }

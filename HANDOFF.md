@@ -245,9 +245,16 @@ X days and if u dont pay them back they will kill u."
 - **The starting stake is the user's call, not a leftover:** ₹5,000 cash IS the sahukar's
   loan — every rupee owed from day one, net worth zero. It replaced an earlier ₹10k-cash +
   ₹5k-debt start the user called wrong logic; the new-run screen's `intro_story` line tells
-  the player the premise (loan, 8%/day, collector in ten). The economy is much harsher for
-  it — `BalanceTest`'s bands were retuned to match (broke is the common early ending ~57%,
-  ~96% still clear the day-11 collector, survivors snowball hard).
+  the player the premise (loan, daily rate, collector in ten). The economy is harsher for
+  it — `BalanceTest`'s bands were retuned to match.
+- **The gentling pass (user's call):** sahukar 8%→**3%/day** (the day-11 ask drops from
+  ~₹10.8k to ~₹6.7k on the starting loan), and goods detuned so ₹5k buys into most of the
+  mandi — onions 300, cotton 1.2k, basmati 1.8k, chai 2.4k, masala 3.2k; silk 9k, kesar 18k
+  and gold 45k stay the ladder's top (gold alone keeps `SOURCED`). Broke fell to ~38%,
+  thriving rose to ~60%, median run reaches day ~61.
+- **Daily tip:** `Market.tipOfDay(seed, day)` returns the (city, good) the seeded wobble
+  moves most tomorrow — shown on the mandi as "the word: X may run cheap/dear in Y
+  tomorrow". Always true of the base drift; landed events can still falsify it.
 - **The plan is fully built and v1.0.0 is released.** Signed APK verified installing over an
   existing copy (same signature, saved run intact). Vocabulary lives in `GLOSSARY.md`;
   the two load-bearing decisions are recorded in `docs/adr/`.

@@ -257,6 +257,7 @@ object TestTags {
     const val RAIL_MAP = "railMap"
     const val MARKET = "market"
     const val MARKET_MOVERS = "marketMovers"
+    const val MANDI_WORD = "mandiWord"
     const val MAP_DONE = "mapDone"
     const val TRAVEL = "travel"
     const val END_DAY = "endDay"

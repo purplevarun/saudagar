@@ -70,7 +70,7 @@ class GameTest {
         val after = done(Game.applyQuietly(rich, Action.EndDay))
         assertEquals(2, after.day)
         assertEquals(
-            (5_000L * 1.08).toLong(),
+            (5_000L * 1.03).toLong(),
             after.debtRupees,
         )
         assertEquals((1_000L * 1.01).toLong(), after.bankRupees)
