@@ -248,10 +248,11 @@ X days and if u dont pay them back they will kill u."
   the player the premise (loan, daily rate, collector in ten). The economy is harsher for
   it — `BalanceTest`'s bands were retuned to match.
 - **The gentling pass (user's call):** sahukar 8%→**3%/day** (the day-11 ask drops from
-  ~₹10.8k to ~₹6.7k on the starting loan), and goods detuned so ₹5k buys into most of the
+  ~₹10.8k to ~₹6.7k on the starting loan), goods detuned so ₹5k buys into most of the
   mandi — onions 300, cotton 1.2k, basmati 1.8k, chai 2.4k, masala 3.2k; silk 9k, kesar 18k
-  and gold 45k stay the ladder's top (gold alone keeps `SOURCED`). Broke fell to ~38%,
-  thriving rose to ~60%, median run reaches day ~61.
+  and gold 45k stay the ladder's top (gold alone keeps `SOURCED`) — then keep halved
+  (₹30–₹60/city), pickpocket 5–15% of cash, checkpost min bribe ₹250 for easy-to-moderate:
+  sim p10 days-lasted 19, broke ~21%, thriving ~76%.
 - **Daily tip:** `Market.tipOfDay(seed, day)` returns the (city, good) the seeded wobble
   moves most tomorrow — shown on the mandi as "the word: X may run cheap/dear in Y
   tomorrow". Always true of the base drift; landed events can still falsify it.

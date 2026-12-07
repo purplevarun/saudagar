@@ -17,12 +17,12 @@ object GameConstants {
      * keep — only days do. Game tuning, not history; Srinagar is cheapest.
      */
     val LIVING_COST_RUPEES: Map<CityId, Long> = mapOf(
-        CityId.MUMBAI to 120L,
-        CityId.DELHI to 100L,
-        CityId.CALCUTTA to 80L,
-        CityId.SRINAGAR to 60L,
-        CityId.BANGALORE to 90L,
-        CityId.HYDERABAD to 70L,
+        CityId.MUMBAI to 60L,
+        CityId.DELHI to 50L,
+        CityId.CALCUTTA to 40L,
+        CityId.SRINAGAR to 30L,
+        CityId.BANGALORE to 45L,
+        CityId.HYDERABAD to 35L,
     )
 
     /** Days after a loan begins before the collector comes for the whole debt. */
@@ -85,10 +85,10 @@ object GameConstants {
     const val EVENT_CHANCE_PER_CITY_DAY = 0.35
 
     // What the dice can bring, and what it costs
-    const val PICKPOCKET_SHARE_MIN = 0.10
-    const val PICKPOCKET_SHARE_MAX = 0.30
+    const val PICKPOCKET_SHARE_MIN = 0.05
+    const val PICKPOCKET_SHARE_MAX = 0.15
     const val CHECKPOST_BRIBE_SHARE = 0.15
-    const val CHECKPOST_MIN_BRIBE_RUPEES = 500L
+    const val CHECKPOST_MIN_BRIBE_RUPEES = 250L
     const val CHECKPOST_SEIZE_SHARE = 0.10
     const val BANDH_EXTRA_DAYS = 1
 
